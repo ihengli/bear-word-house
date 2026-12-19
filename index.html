@@ -1,0 +1,309 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小熊单词屋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffbf3;color:#412f28;font:16px system-ui,"PingFang SC",sans-serif}main{max-width:780px;margin:auto;padding:0 20px 60px}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer;border:none;background:none;padding:0;font-weight:650}button:active{transform:translateY(2px)}svg{vertical-align:middle;flex-shrink:0}header,.row,.between,.btn,.item,.tabs{display:flex;align-items:center;gap:10px}header,.between{justify-content:space-between}header{height:88px;font-size:21px;font-weight:900}button{touch-action:manipulation}.btn{justify-content:center;border-radius:16px;padding:14px 22px;background:#ffda69;box-shadow:0 4px #e6ad3b;font-weight:800}.camera{background:white;border:1.5px solid #ebdfcc;box-shadow:0 2px #ebdfcc;font-size:14px;padding:10px 15px;border-radius:14px}.hero{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(115deg,#ffe5a0,#ffcf65);padding:30px 32px 32px;isolation:isolate}.hero:after,.hero:before{content:'';position:absolute;bottom:-80px;right:-60px;background:#ffb74c;width:55%;height:160px;border-radius:50%;z-index:-2}.hero:before{right:18%;bottom:-110px;background:#ffc151}.hero img{position:absolute;width:47%;right:1%;bottom:-1%;max-height:96%;z-index:-1;object-fit:contain;object-position:bottom}.tag{display:inline-block;background:#fff2c4;padding:5px 11px;border-radius:18px;font-size:13px;font-weight:bold;color:#85521c}h1{font-size:30px;margin:12px 0 7px;letter-spacing:-.7px}small,.muted{color:#89786d;font-size:14px}.hero small{color:#75502d}.bar{height:9px;background:#fff5d5;border-radius:20px;overflow:hidden;margin:12px 0 22px;width:42%}.bar div{height:100%;background:#fb7749;border-radius:inherit}.dark{background:#462e24;color:white;box-shadow:0 4px #261912;min-width:42%}h2{font-size:21px;margin:0}.section{margin:30px 0 18px}.tabs{gap:9px;margin-bottom:16px}.tabs button{padding:9px 16px;border-radius:22px;font-size:14px;color:#87756a;background:#f5efe5}.tabs .on{background:#ffdf80;color:#482f1d}.item{padding:14px 19px;background:white;border:1px solid #f1e7d8;border-radius:20px;margin:10px 0;box-shadow:0 3px 0 #f6efe3;gap:15px}.pic,.sound{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;font-size:30px;background:#fff2da}.word{flex:1;text-align:left;overflow-wrap:anywhere;min-width:0;font-size:21px;font-weight:750}.word small{display:block;font-weight:400;margin-top:3px}.sound{border-radius:50%;background:#fff5d9;color:#9c611c;width:43px;height:43px}.status{font-size:13px;color:#998c82}.done{color:#247f83}.link{color:#986026;font-size:14px}.panel{text-align:center;background:white;border:1px solid #efe3d2;padding:26px 18px;border-radius:24px;margin-top:20px}.panel .pic{margin:0 auto;width:80px;height:80px;font-size:46px}.panel .btn{width:100%;margin:16px auto}input,textarea{width:100%;border:1.5px solid #e8dbca;border-radius:14px;padding:14px;background:#fffdf9}textarea{height:210px;line-height:1.65}label{display:block;text-align:left;font-weight:bold;margin:20px 0 8px}p{line-height:1.65}#toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#422f26;color:white;border-radius:16px;padding:12px 18px;width:max-content;max-width:90%;z-index:5}#slots{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;font:700 clamp(20px,calc((100vw - 106px) / var(--letters,5)),34px)/1.2 system-ui;margin:26px 0;overflow-wrap:anywhere}#slots>*{flex:0 0 clamp(22px,calc((100% - 1px) / var(--letters) - 4px),44px);min-width:0}#slots .letter{appearance:none;padding:0;height:1.55em;min-height:44px;text-align:center;border:0;border-bottom:3px solid #d5a248;border-radius:8px 8px 3px 3px;background:#fff7e2;color:#8b5210;caret-color:#884c00}#slots .letter:focus{outline:2px solid #efa824;background:#ffedb5}#slots .letter[aria-invalid=true]{outline-color:#d86642;border-color:#d86642;background:#ffede5}.center{justify-content:center}.panel .row{flex-wrap:wrap}.panel .row .btn{flex:1;white-space:nowrap}audio{max-width:100%}select{max-width:52%;font-size:15px}#photo{max-height:180px;max-width:100%}button:disabled{opacity:.5}
+@media(max-width:600px){main{padding:0 16px 40px}header{height:76px;font-size:19px}.hero{padding:22px 18px 24px;border-radius:23px}.hero img{width:53%;right:-3%;bottom:3%}h1{font-size:clamp(21px,6.1vw,27px)}.dark{padding:13px 15px}.item{gap:10px;padding:13px 12px}.tabs button{padding:8px 13px}.pic{width:46px;height:46px}.word{font-size:19px}.camera{padding:9px 12px}.section{margin-top:24px}.status{font-size:12px}.sound{width:39px;height:39px}}
+.voicebar{display:flex;justify-content:flex-end;margin:-5px 0 12px}.voicebar svg{width:17px}.voiceSelect{max-width:100%;width:100%;padding:13px;border:1px solid #e8dbca;border-radius:12px;background:#fffaf0}.note{font-size:14px;color:#785b46;text-align:left}.clips{border-top:1px solid #eee1cb;margin-top:24px;padding-top:22px;text-align:left}.reviewCard{display:flex;align-items:center;gap:6px;justify-content:space-between;background:#fff2d6;padding:16px;border-radius:20px;margin-top:14px}.reviewCard .btn{font-size:15px;padding:11px 16px}.reviewCard small{font-size:13px;color:#865b32}.section select{max-width:45%}</style><main></main><div hidden id="toast" role="status"></div><script>const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const svg=(d,n=22)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
+const cam=svg('<path d="M5 6h2l2-3h6l2 3h3q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 3-2Z"/><circle cx="12" cy="13" r="4"/>',20),speaker=svg('<path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>'),arrow=svg('<path d="M4 12h16m-7-7 7 7-7 7"/>',19),logo=svg('<g fill="#ffb356" stroke="#573121" stroke-width="1.4"><circle cx="5" cy="6" r="3.5"/><circle cx="19" cy="6" r="3.5"/><path d="M1.5 14C1.5 0 22.5 0 22.5 14C22.5 24 1.5 24 1.5 14Z"/></g><ellipse cx="12" cy="16" rx="5" ry="3.7" fill="#ffedce" stroke="none"/><path d="M7.5 12v.5m9-.5v.5m-5 2h1"/>',36)
+const dict=Object.create(null)
+for(let pair of 'apple 苹果🍎 banana 香蕉🍌 orange 橙子🍊 grape 葡萄🍇 strawberry 草莓🍓 watermelon 西瓜🍉 peach 桃子🍑 pear 梨🍐 lemon 柠檬🍋 cherry 樱桃🍒 cat 猫🐱 dog 狗🐶 bird 鸟🐦 bear 熊🐻 rabbit 兔子🐰 fish 鱼🐟 pig 猪🐷 book 书📘 pen 钢笔🖊 pencil 铅笔✏ school 学校🏫 bag 包🎒 car 汽车🚗 sun 太阳🌞 moon 月亮🌙 star 星星⭐ tree 树🌳 flower 花🌸 milk 牛奶🥛 egg 鸡蛋🥚 bread 面包🍞 water 水💧 cake 蛋糕🍰 house 房子🏠 ball 球⚽ happy 开心😊 hello 你好👋'.match(/\S+ \S+/g)){let [w,z]=pair.split(' '),a=[...z];dict[w]=[a.pop(),a.join('')]}
+let stored;try{stored=JSON.parse(localStorage.getItem('bearV1'))}catch{};let db=stored||{i:0,lists:[{name:'水果乐园 · 示例',words:Object.keys(dict).slice(0,8).map(w=>({w,z:dict[w][1],s:0}))}]}
+let tab=0,timer,epoch=0,cleanup=()=>{},queue,current,review,attempt,wrong
+const list=()=>db.lists[db.i],words=()=>list().words,save=()=>{try{localStorage.setItem('bearV1',JSON.stringify(db))}catch{notice('浏览器无法保存，请检查存储设置')}},notice=t=>{clearTimeout(timer);$('#toast').hidden=false;$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').hidden=true,3400)}
+function page(html){epoch++;cleanup();cleanup=()=>{};stopVoice();$('main').innerHTML=html;scrollTo(0,0)}
+function pic(w){return '<div class="pic" style="background:'+['#ffebe7','#fff5cd','#ffefdb','#f2ebff','#ffeaf2','#e8f4ff'][Math.max(0,Object.keys(dict).indexOf(w))%6]+'">'+(dict[w]?.[0]||w[0].toUpperCase())+'</div>'}
+const synth=window.speechSynthesis
+let selectedVoice='',voiceRun=0,previewAudio,activeSpeech,clipDB
+try{selectedVoice=localStorage.getItem('bearEnglishVoice')||''}catch{}
+const voiceKey=v=>v.voiceURI+'|'+v.name+'|'+v.lang
+function female(v){
+ return /\b(samantha|ava|allison|susan|joelle|nicky|zoe|evan?lyn|jenny|aria|michelle|sara|jane|nancy|ana|emma|aigenerate1|zira|hazel|susan|sonia|libby|serena|kate|stephanie|karen|moira|tessa|fiona|victoria|female)\b|女声|女性/i.test(v.name)&&!/(\bana\b|child|儿童)/i.test(v.name)
+}
+function quality(v){
+ const n=v.name
+ return (female(v)?1000:0)+(/^en[-_]US$/i.test(v.lang)?150:0)+
+ (/premium|natural|neural|优质|自然|高品质/i.test(n)?90:/enhanced|增强/i.test(n)?65:0)+
+ (/\b(ava|jenny|aria|emma|samantha)\b/i.test(n)?20:0)+(/Google US English/i.test(n)?35:0)+(v.default?2:0)
+}
+function voices(){
+ return (synth?.getVoices()||[]).filter(v=>/^en([-_]|$)/i.test(v.lang)&&!/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Jester|Junior|Kathy|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Zarvox)\b/i.test(v.name)).sort((a,b)=>quality(b)-quality(a))
+}
+function choose(vs){return vs.find(v=>voiceKey(v)===selectedVoice)||vs[0]}
+function stopVoice(){
+ voiceRun++;synth?.cancel();activeSpeech=null
+ if(previewAudio){previewAudio.pause();URL.revokeObjectURL(previewAudio.src);previewAudio=null}
+}
+function speakEnglish(word,slow,run,retry=false){
+ if(run!==voiceRun)return
+ if(!synth)return notice('设备不支持语音合成，可在发音设置中导入示范录音')
+ let vs=voices(),v=choose(vs)
+ if(!v&&!retry){
+  const ready=()=>{clearTimeout(wait);synth.removeEventListener?.('voiceschanged',ready);speakEnglish(word,slow,run,true)}
+  const wait=setTimeout(ready,550)
+  synth.addEventListener?.('voiceschanged',ready)
+  return
+ }
+ const u=new SpeechSynthesisUtterance(word)
+ if(v)u.voice=v
+ u.lang=v?.lang||'en-US';u.rate=slow?.76:.94;u.pitch=1
+ u.onerror=e=>{
+  if(run!==voiceRun||['interrupted','canceled'].includes(e.error))return
+  notice('播放失败，请在发音设置中试听其他英文声音')
+ }
+ activeSpeech=u;synth.speak(u)
+}
+function clips(mode,w,data){
+ if(!clipDB)clipDB=new Promise((ok,no)=>{
+  const req=indexedDB.open('bearPronunciation',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('audio')
+  req.onsuccess=()=>ok(req.result)
+  req.onerror=()=>no(req.error)
+ })
+ return clipDB.then(db=>new Promise((ok,no)=>{
+  const tx=db.transaction('audio',mode==='get'?'readonly':'readwrite'),s=tx.objectStore('audio')
+  const req=mode==='put'?s.put(data,w):mode==='delete'?s.delete(w):s.get(w)
+  tx.oncomplete=()=>ok(req.result);tx.onabort=()=>no(tx.error)
+ }))
+}
+let clipWords=new Set()
+try{clipWords=new Set(JSON.parse(localStorage.getItem('bearClips')||'[]'))}catch{}
+async function say(w,slow=false,systemOnly=false){
+ stopVoice()
+ const run=voiceRun
+ if(!systemOnly&&clipWords.has(w)){
+  try{
+   const blob=await clips('get',w)
+   if(run!==voiceRun)return
+   if(blob){
+    const player=previewAudio=new Audio(URL.createObjectURL(blob))
+    player.preservesPitch=true;player.playbackRate=slow?.8:1
+    await player.play();return
+   }
+  }catch{if(run===voiceRun)notice('录音无法播放，改用英文示范')}
+ }
+ speakEnglish(w,slow,run)
+}
+function voicePanel(){
+ page(back('发音设置')+`<section class="panel"><h2>选择英文示范声音</h2>
+ <label for="voice">英语声音</label><select class="voiceSelect" id="voice"></select>
+ <p class="note" id="speakerName"></p>
+ <div class="row"><button class="btn" onclick="say(sample(),false,true)">${speaker} 试听</button><button class="btn camera" onclick="say(sample(),true,true)">慢速试听</button></div>
+ <p class="note">优先使用设备提供的自然美式女声。合成声音因设备而异，选好后会自动保存。</p>
+ <div class="clips"><h2>老师的示范录音</h2><p class="note">选择单词后，可导入老师朗读这个词的音频。练习时优先播放这段录音，其他单词继续使用上方声音。</p>
+ <label for="sampleWord">试听和录音对应的单词</label>
+ <select class="voiceSelect" id="sampleWord">${words().map(({w})=>'<option>'+esc(w)+'</option>').join('')}</select>
+ <input id="audioFile" type="file" accept="audio/*" hidden>
+ <button class="btn camera" id="importClip">导入单词录音</button>
+ <div id="clipActions" hidden><button class="btn" onclick="say(sample())">播放老师录音</button><button class="link" id="removeClip">移除这段录音</button></div>
+ <p class="note">每个单词一段音频，最多 5 MB，仅保存在本浏览器。同一单词在不同词单中共用录音。</p></div></section>`)
+ const menu=$('#voice'),info=$('#speakerName'),file=$('#audioFile')
+ function refresh(){
+  const vs=voices(),v=choose(vs)
+  menu.replaceChildren(new Option('自动选择 · 美式女声优先',''),...vs.map(x=>new Option(x.name+' · '+x.lang,voiceKey(x))))
+  menu.value=vs.some(x=>voiceKey(x)===selectedVoice)?selectedVoice:''
+  info.textContent=v?'当前使用 '+v.name+' · '+v.lang+(!menu.value&&!female(v)?'。没有识别到明确标注的女声，请试听后选择。':''):'设备未列出英语声音，试听将使用系统英语默认声音。'
+ }
+ refresh();synth?.addEventListener?.('voiceschanged',refresh)
+ cleanup=()=>synth?.removeEventListener?.('voiceschanged',refresh)
+ menu.onchange=()=>{stopVoice();selectedVoice=menu.value;try{localStorage.setItem('bearEnglishVoice',selectedVoice)}catch{notice('声音仅在本次使用中生效')}refresh()}
+ function update(){
+  const exists=clipWords.has(sample())
+  $('#clipActions').hidden=!exists
+  $('#importClip').textContent=exists?'替换单词录音':'导入单词录音'
+ }
+ update();$('#sampleWord').onchange=()=>{stopVoice();update()}
+ $('#importClip').onclick=()=>file.click()
+ async function storeClip(blob){
+  const w=sample();stopVoice()
+  if(blob&&blob.size>5242880)return notice('请选择 5 MB 以内的录音')
+  if(blob&&!new Audio().canPlayType(blob.type))return notice('当前浏览器无法播放此格式，请使用 MP3')
+  if(clipWords.has(w)&&!confirm((blob?'替换':'移除')+' '+w+' 的录音？'))return
+  try{
+   await clips(blob?'put':'delete',w,blob)
+   if(blob)clipWords.add(w);else clipWords.delete(w)
+   localStorage.setItem('bearClips',JSON.stringify([...clipWords]))
+   if(menu.isConnected)update()
+   notice(blob?'已保存 '+w+' 的示范录音':'已移除录音')
+  }catch{notice('保存失败，请检查浏览器存储权限')}
+ }
+ file.onchange=()=>{if(file.files[0])storeClip(file.files[0]);file.value=''}
+ $('#removeClip').onclick=()=>storeClip(null)
+}
+function sample(){return $('#sampleWord').value}
+voices()
+function day(offset=0){
+ const d=new Date();d.setDate(d.getDate()+offset)
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+const intervals=[1,3,7,14,30],allWords=()=>db.lists.flatMap(l=>l.words)
+const due=x=>x.s===3&&x.due<=day()
+const pending=()=>allWords().filter(due).sort((a,b)=>a.due.localeCompare(b.due))
+function migrate(){
+ for(const x of allWords())if(x.s===3&&!x.due){x.due=day();x.level=0}
+ save()
+}
+function finish(x){
+ const learned=x.s===3
+ if(!learned||due(x)||x.hard){
+  x.level=x.hard||!learned?0:Math.min((x.level||0)+1,4)
+  x.due=day(intervals[x.level])
+ }
+ x.history=[...(x.history||[]),{date:day(),hard:!!x.hard}];x.s=3;x.hard=false;x.resume=0
+}
+function runReview(){
+ queue=pending()
+ if(!queue.length)return plan()
+ total=queue.length;next()
+}
+function plan(){
+ const a=allWords(),n=pending().length
+ const tasks=db.lists.flatMap((l,i)=>l.words.map((x,j)=>({x,i,j}))).filter(t=>t.x.s===3).sort((a,b)=>a.x.due.localeCompare(b.x.due))
+ const history=tasks.flatMap(({x,i})=>(x.history||[]).map(h=>({...h,w:x.w,i}))).sort((a,b)=>b.date.localeCompare(a.date))
+ let last=''
+ page(back('复习计划')+`<section class="panel" style="margin-top:0"><h2>${n?'今天复习 '+n+' 个单词':'今天没有待复习的单词'}</h2><p class="muted">全部词单共 ${a.length} 个词 · 已学 ${tasks.length} 个</p>
+ ${n?'<button class="btn" onclick="runReview()">开始复习</button>':''}
+ <p class="note">学完后隔 1 天复习，顺利通过后依次间隔 3、7、14、30 天，之后每 30 天巩固。拼错或看提示的词明天再练。漏掉的词会保留。</p></section>
+ <div class="tabs section"><button class="on" id="futureBtn">下次复习</button><button id="pastBtn">练习记录</button></div>
+ <div id="future">${tasks.map(({x,i,j})=>{
+ let label=last!==x.due?'<h3>'+x.due+(x.due<day()?' · 待补练':due(x)?' · 今天':'')+'</h3>':''
+ last=x.due
+ return label+`<button class="item" style="width:100%;text-align:left" onclick="db.i=${i};save();start(${j})">${pic(x.w)}<span class="word">${esc(x.w)}<small>${esc(db.lists[i].name)}</small></span><span class="link">${x.resume?'继续练习':'练一练'} ›</span></button>`
+ }).join('')||'<p class="panel">完成一个单词的三关练习后，就会排进复习计划。</p>'}</div>
+ <div id="past" hidden>${history.map(h=>`<div class="item"><span class="word">${esc(h.w)}<small>${esc(db.lists[h.i].name)} · ${h.date}</small></span>${h.hard?'需巩固':'顺利完成'}</div>`).join('')||'<p class="panel">完成练习后就能看到记录。</p>'}</div>`)
+ for(const id of ['past','future'])$('#'+id+'Btn').onclick=()=>{for(const t of ['past','future']){$('#'+t).hidden=t!==id;$('#'+t+'Btn').className=t===id?'on':''}}
+}
+function download(data,name){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));link.download=name+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function validate(data){
+ const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)
+ if(!data||!Array.isArray(data.lists)||!data.lists.length||!data.lists.every(l=>typeof l.name==='string'&&Array.isArray(l.words)&&l.words.length&&l.words.every(x=>typeof x.w==='string'&&/^[a-z]+(?:['-][a-z]+)*$/.test(x.w)&&typeof x.z==='string'&&[0,1,2,3].includes(x.s)&&(!x.due||date(x.due))&&[0,1,2,3,4].includes(x.level??0)&&[0,1,2].includes(x.resume??0)&&(!x.history||Array.isArray(x.history)&&x.history.every(h=>date(h.date))))))throw Error()
+}
+function backup(){
+ page(back('词单与备份')+`<section class="panel"><h2>把词单给孩子</h2><p class="note">导出「${esc(list().name)}」的单词和释义。将文件发到另一台设备，在那里打开本页，导入后会新增一份词单。</p><button class="btn" onclick="download({type:'words',lists:[{name:list().name,words:words().map(({w,z})=>({w,z,s:0}))}]},list().name)">导出当前词单</button></section>
+ <section class="panel"><h2>保存学习进度</h2><p class="note">词单和进度自动保存在当前浏览器。换手机或清理浏览器前请备份。备份包含全部词单、练习记录和复习日期，不含照片或录音。</p><button class="btn camera" onclick="download({type:'backup',lists:db.lists},'小熊学习备份-'+day())">备份全部记录</button><input id="restore" type="file" accept=".json,application/json" hidden><button class="btn" onclick="$('#restore').click()">导入词单或备份</button><p class="muted">导入的词单会追加到列表，已有记录会保留。</p></section>`)
+ $('#restore').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ try{
+ const data=JSON.parse(await file.text());validate(data)
+ if(!confirm('将新增 '+data.lists.length+' 份词单，保留原有词单。继续吗？'))return
+ const updated={lists:[...data.lists,...db.lists],i:0}
+ localStorage.setItem('bearV1',JSON.stringify(updated));db=updated;migrate();tab=0;home();notice('已导入')
+ }catch{notice('请检查备份格式或浏览器存储空间')}
+ }
+}
+
+function home(){
+let a=words(),n=a.length,d=a.filter(x=>x.s===3).length
+page(`<header><div class="row">${logo}小熊单词屋</div><button class="btn camera" onclick="edit(false)">${cam}录入单词</button></header>
+<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt=""><span class="tag">★　学习进度</span><h1>${d===n?'这组学完啦！':'今天一起背单词！'}</h1><small>已学完 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${d===n?'再练一遍':a.some(x=>x.s)?'继续练习':'开始练习'} ${arrow}</button></section>
+<div class="reviewCard"><button onclick="plan()" style="text-align:left;flex:1">今日复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">全部词单 · 查看计划与记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button></div>
+<div class="between section"><h2>我的单词本</h2><select aria-label="切换词单" onchange="db.i=+this.value;save();tab=0;home()">${db.lists.map((l,i)=>'<option value="'+i+'" '+(db.i===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')}</select><button class="link" onclick="edit(true)">编辑</button></div>
+<div class="voicebar" style="justify-content:space-between"><button class="link" onclick="backup()">词单分享与备份 ›</button><button class="link row" onclick="voicePanel()">${speaker} 发音设置 ›</button></div><div class="tabs">${['全部 '+n,'待练习 '+(n-d),'已学完 '+d].map((t,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';home()">'+t+'</button>').join('')}</div>
+${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item">${pic(w)}<button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'下次 '+(a[i].due||'').slice(5)][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词单独练习 · 进度保存在当前浏览器，请定期备份</p>`)}
+const back=t=>'<header><button onclick="home()">‹ 返回</button>'+t+'<span></span></header>'
+function edit(old){
+page(back(old?'编辑词单':'添加词单')+`<div class="panel"><div class="row"><button class="btn" onclick="$('#snap').click()">${cam} 拍照</button><button class="btn camera" onclick="$('#file').click()">从相册选择</button></div><input hidden type="file" id="snap" accept="image/*" capture="environment"><input hidden type="file" id="file" accept="image/*"><img id="photo"><p class="muted" id="msg">请拍清楚印刷体英文单词列，尽量避开例句。<br>照片仅在本机识别，也可以直接粘贴词表。</p><label>词单名称</label><input id="name" maxlength="28" value="${old?esc(list().name):new Date().toLocaleDateString('zh-CN')+' 老师布置的单词'}"><label>核对单词 · 每行一个，中文可选</label><textarea autocapitalize="off" spellcheck="false" placeholder="apple 苹果&#10;banana 香蕉">${old?words().map(x=>esc(x.w+' '+x.z)).join('\n'):''}</textarea><p id="count"></p><button id="save" class="btn">保存词单</button>${old&&db.lists.length>1?'<button class="link" id="del">删除此词单</button>':''}</div>`)
+let area=$('textarea'),parse=()=>{let m=new Map;for(let line of area.value.split(/[,，、;；\n]+/)){let z=line.match(/[\u3400-\u9fff]+/g)?.join('')||'';for(let w of line.toLowerCase().replaceAll('’',"'").match(/[a-z]+(?:['-][a-z]+)*/g)||[])if(!m.has(w)||z)m.set(w,{s:0,...(old?words().find(x=>x.w===w):{}),w,z:z||dict[w]?.[1]||''})}return [...m.values()]}
+area.oninput=()=>$('#count').textContent='去重后共 '+parse().length+' 个单词';area.oninput()
+$('#save').onclick=()=>{let a=parse();if(!a.length)return notice('请先录入英文单词');let obj={name:$('#name').value.trim()||'新词单',words:a};if(old)db.lists[db.i]=obj;else{db.lists.unshift(obj);db.i=0}save();tab=0;home()}
+if($('#del'))$('#del').onclick=()=>{if(confirm('删除这个词单和它的练习进度？')){db.lists.splice(db.i,1);db.i=tab=0;save();home()}}
+$('#snap').onchange=$('#file').onchange=async e=>{
+let f=e.target.files[0];if(!f)return
+let msg=$('#msg'),img=$('#photo'),url=URL.createObjectURL(f),worker,buttons=[$('#snap'),$('#file'),$('#save')];buttons.forEach(b=>b.disabled=true);img.src=url;msg.textContent='正在读取照片…'
+try{await img.decode();let c=document.createElement('canvas'),k=Math.min(2,2400/Math.max(img.naturalWidth,img.naturalHeight));c.width=img.naturalWidth*k;c.height=img.naturalHeight*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+let raw=''
+if(window.TextDetector)try{raw=(await new TextDetector().detect(c)).map(x=>x.rawValue).join('\n')}catch{}
+if(!raw){msg.textContent='正在加载英文识别模型，请稍候…'
+let task=async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})
+worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')msg.textContent='识别中 '+Math.round(m.progress*100)+'%'}});return (await worker.recognize(c)).data.text}
+raw=await Promise.race([task(),new Promise((_,no)=>setTimeout(no,60000))])}
+let found=raw.toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g)?.filter(x=>x.length>1||['a','i'].includes(x))||[]
+area.value=[area.value.trim(),...[...new Set(found)].map(w=>w+' '+(dict[w]?.[1]||''))].filter(Boolean).join('\n');if(area.isConnected)area.oninput();msg.textContent=found.length?'已追加识别结果，请对照照片修改或删除多余单词。':'没有识别到英文，请重新拍摄或手动输入。'
+}catch{msg.textContent='识别未成功，请检查网络或用手机相册的文字提取功能复制后粘贴。'}finally{worker?.terminate();URL.revokeObjectURL(url);buttons.forEach(b=>b.disabled=false);e.target.value=''}}
+}
+let total,stage,mask
+function start(i){queue=i===undefined?words().filter(x=>x.s<3):[words()[i]];if(!queue.length)queue=words().slice();total=queue.length;next()}
+function next(){current=queue.shift();if(!current){page(back('练习完成')+'<section class="panel"><img width="220" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg=="><h1>太棒了！</h1><p>完成了 '+total+' 个单词的练习</p><button class="btn" onclick="tab=0;home()">回到单词本</button></section>');return}stage=current.s===3?(current.resume||0):current.s;practice()}
+function advance(){stage++;if(stage===3)finish(current);else if(current.s===3)current.resume=stage;else current.s=stage;save();if(stage===3)next();else practice()}
+function practice(){
+let {w,z}=current,read=stage===2
+mask=[...w].map((c,i)=>/[a-z]/.test(c)&&(stage===1||i%3===1||w.length===1));if(!mask.some(Boolean))mask[0]=true
+let ans=[...w].filter((_,i)=>mask[i]).join('')
+page(back((total-queue.length)+' / '+total)+`<div class="tabs center">${['补字母','完整拼写','开口读'].map((x,i)=>'<button disabled style="opacity:1" class="'+(stage===i?'on':'')+'">'+(i+1)+' '+x+'</button>').join('')}</div>
+<section class="panel">${dict[w]?pic(w):logo}<h1>${read?w:esc(z)||'听音写单词'}</h1>${read?esc(z):''}<div class="row center"><button class="btn camera" onclick="say(current.w)">${speaker}听示范</button><button class="btn camera" onclick="say(current.w,true)">慢速听</button></div>
+${read?`<p class="muted">跟着小熊读一遍，找个安静的地方吧。</p><button class="btn" id="mic" onclick="listen()">开始朗读</button><p id="result" aria-live="polite"></p><div id="play"></div><button class="link" id="record" onclick="record()">录音对比</button><p class="muted">自动识别只能核对听到的单词，可能由系统在线处理语音。也可以本机录音，家长听后确认。</p><button class="link" onclick="if(confirm('家长已听过并确认读音正确？'))advance()">家长确认读对了</button>`:`<form><div id="slots" style="--letters:${w.length}">${[...w].map((c,i)=>mask[i]?`<input class="letter" aria-label="第${i+1}个字母" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="en" enterkeyhint="done">`:'<span>'+c+'</span>').join('')}</div><p id="result" aria-live="polite"></p><button class="btn">检查答案</button></form><button class="link" id="hint">看一下单词</button>`}</section>`)
+if(read)return
+const cells=Array.from(document.querySelectorAll('.letter')),r=$('#result')
+function go(i){const cell=cells[i];if(cell){cell.focus();cell.select()}}
+function fill(i,text){
+ const letters=text.toLowerCase().replace(/[^a-z]/g,'')
+ r.textContent=''
+ if(!letters){cells[i].value='';cells[i].removeAttribute('aria-invalid');return}
+ for(const c of letters){
+  if(i>=cells.length)break
+  cells[i].value=c
+  cells[i++].removeAttribute('aria-invalid')
+ }
+ go(Math.min(i,cells.length-1))
+}
+cells.forEach((cell,i)=>{
+ cell.onclick=cell.onfocus=()=>cell.select()
+ cell.oninput=e=>{
+  if(e.isComposing)return
+  fill(i,e.inputType==='insertText'&&e.data?e.data:cell.value)
+ }
+ cell.oncompositionend=()=>fill(i,cell.value)
+ cell.onpaste=e=>{e.preventDefault();fill(i,e.clipboardData.getData('text'))}
+ function backspace(e){
+  if(i&&!cell.value){
+   e.preventDefault();fill(i-1,'');go(i-1)
+  }
+ }
+ cell.onbeforeinput=e=>{if(e.inputType==='deleteContentBackward')backspace(e)}
+ cell.onkeydown=e=>{
+  if(e.key==='Backspace')backspace(e)
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(i+(e.key==='ArrowLeft'?-1:1))}
+  if(e.key==='Enter'){e.preventDefault();$('form').requestSubmit()}
+ }
+})
+say(w)
+$('#hint').onclick=()=>{current.hard=true;save();r.textContent='记一记：'+w;say(w,true)}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const idx=cells.findIndex((cell,i)=>cell.value!==ans[i])
+ if(idx!==-1){
+  const cell=cells[idx];if(cell.value){current.hard=true;save()}
+  cell.setAttribute('aria-invalid','true')
+  r.textContent=cell.value?'再想想这个字母吧':'这里还空着哦'
+  go(idx);return
+ }
+ $('form').innerHTML='<div id="slots">'+w+'</div><p>答对啦！</p><button type="button" class="btn" onclick="advance()">继续 · '+(stage?'开口读':'完整拼写')+'</button>'
+ $('#hint').remove();say(w)
+}
+}
+function listen(){
+cleanup();stopVoice()
+let R=window.SpeechRecognition||window.webkitSpeechRecognition,m=$('#mic'),r=$('#result'),w=current.w
+if(!R){r.textContent='浏览器不支持自动识别，请用下方录音对比。';return}
+let a=new R(),id=epoch;a.lang='en-US';m.disabled=true;m.textContent='正在听…';r.textContent='';$('#record').disabled=true
+let end=()=>{m.disabled=false;m.textContent='再读一次';if(id===epoch)$('#record').disabled=false}
+cleanup=()=>{a.onresult=a.onerror=a.onend=null;a.abort();end()}
+a.onerror=()=>r.textContent='没听清，请检查麦克风权限或使用录音对比。'
+a.onend=end
+a.onresult=e=>{let t=e.results[0][0].transcript,clean=s=>s.toLowerCase().replace(/[^a-z]/g,'');if(clean(t)===clean(w)){r.textContent='听到了 '+w+'，读对啦！';m.onclick=advance;a.onend=null;end();m.textContent='完成这个单词';cleanup=()=>{}}else{r.textContent='听到的是「'+t+'」。再听一遍 '+w+'，注意开头和结尾的声音。';say(w,true)}}
+try{a.start()}catch{end();r.textContent='无法开始识别，请用录音对比。'}
+}
+async function record(){
+cleanup();stopVoice();let b=$('#record'),m=$('#mic'),box=$('#play'),id=epoch,stream
+b.disabled=m.disabled=true
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let stop=()=>stream.getTracks().forEach(x=>x.stop());if(id!==epoch)return stop()
+let rec=new MediaRecorder(stream),chunks=[],url;rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{stop();if(id!==epoch)return;url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));box.innerHTML='<p>听听自己的声音</p><audio controls src="'+url+'"></audio>';b.textContent='重新录音';b.onclick=record;m.disabled=false}
+rec.start();b.disabled=false;b.textContent='结束录音';b.onclick=()=>{if(rec.state==='recording')rec.stop()};let timer=setTimeout(b.onclick,8000);cleanup=()=>{clearTimeout(timer);stop();if(url){URL.revokeObjectURL(url);box.innerHTML=''}}
+}catch{stream?.getTracks().forEach(t=>t.stop());b.disabled=m.disabled=false;notice('无法录音，请允许麦克风权限或请家长听读')}}
+migrate()
+home()
+let shownDay=day()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shownDay!==day()){shownDay=day();if($('.reviewCard'))home();else if($('#futureBtn'))plan()}})
+</script></html>
