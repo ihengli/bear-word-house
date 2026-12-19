@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小熊单词屋</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./bear-180.png"><link rel="icon" type="image/png" href="./bear-192.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#ffda69"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="小熊单词屋"><title>小熊单词屋</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fffbf3;color:#412f28;font:16px system-ui,"PingFang SC",sans-serif}main{max-width:780px;margin:auto;padding:0 20px 60px}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer;border:none;background:none;padding:0;font-weight:650}button:active{transform:translateY(2px)}svg{vertical-align:middle;flex-shrink:0}header,.row,.between,.btn,.item,.tabs{display:flex;align-items:center;gap:10px}header,.between{justify-content:space-between}header{height:88px;font-size:21px;font-weight:900}button{touch-action:manipulation}.btn{justify-content:center;border-radius:16px;padding:14px 22px;background:#ffda69;box-shadow:0 4px #e6ad3b;font-weight:800}.camera{background:white;border:1.5px solid #ebdfcc;box-shadow:0 2px #ebdfcc;font-size:14px;padding:10px 15px;border-radius:14px}.hero{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(115deg,#ffe5a0,#ffcf65);padding:30px 32px 32px;isolation:isolate}.hero:after,.hero:before{content:'';position:absolute;bottom:-80px;right:-60px;background:#ffb74c;width:55%;height:160px;border-radius:50%;z-index:-2}.hero:before{right:18%;bottom:-110px;background:#ffc151}.hero img{position:absolute;width:47%;right:1%;bottom:-1%;max-height:96%;z-index:-1;object-fit:contain;object-position:bottom}.tag{display:inline-block;background:#fff2c4;padding:5px 11px;border-radius:18px;font-size:13px;font-weight:bold;color:#85521c}h1{font-size:30px;margin:12px 0 7px;letter-spacing:-.7px}small,.muted{color:#89786d;font-size:14px}.hero small{color:#75502d}.bar{height:9px;background:#fff5d5;border-radius:20px;overflow:hidden;margin:12px 0 22px;width:42%}.bar div{height:100%;background:#fb7749;border-radius:inherit}.dark{background:#462e24;color:white;box-shadow:0 4px #261912;min-width:42%}h2{font-size:21px;margin:0}.section{margin:30px 0 18px}.tabs{gap:9px;margin-bottom:16px}.tabs button{padding:9px 16px;border-radius:22px;font-size:14px;color:#87756a;background:#f5efe5}.tabs .on{background:#ffdf80;color:#482f1d}.item{padding:14px 19px;background:white;border:1px solid #f1e7d8;border-radius:20px;margin:10px 0;box-shadow:0 3px 0 #f6efe3;gap:15px}.pic,.sound{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;font-size:30px;background:#fff2da}.word{flex:1;text-align:left;overflow-wrap:anywhere;min-width:0;font-size:21px;font-weight:750}.word small{display:block;font-weight:400;margin-top:3px}.sound{border-radius:50%;background:#fff5d9;color:#9c611c;width:43px;height:43px}.status{font-size:13px;color:#998c82}.done{color:#247f83}.link{color:#986026;font-size:14px}.panel{text-align:center;background:white;border:1px solid #efe3d2;padding:26px 18px;border-radius:24px;margin-top:20px}.panel .pic{margin:0 auto;width:80px;height:80px;font-size:46px}.panel .btn{width:100%;margin:16px auto}input,textarea{width:100%;border:1.5px solid #e8dbca;border-radius:14px;padding:14px;background:#fffdf9}textarea{height:210px;line-height:1.65}label{display:block;text-align:left;font-weight:bold;margin:20px 0 8px}p{line-height:1.65}#toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#422f26;color:white;border-radius:16px;padding:12px 18px;width:max-content;max-width:90%;z-index:5}#slots{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;font:700 clamp(20px,calc((100vw - 106px) / var(--letters,5)),34px)/1.2 system-ui;margin:26px 0;overflow-wrap:anywhere}#slots>*{flex:0 0 clamp(22px,calc((100% - 1px) / var(--letters) - 4px),44px);min-width:0}#slots .letter{appearance:none;padding:0;height:1.55em;min-height:44px;text-align:center;border:0;border-bottom:3px solid #d5a248;border-radius:8px 8px 3px 3px;background:#fff7e2;color:#8b5210;caret-color:#884c00}#slots .letter:focus{outline:2px solid #efa824;background:#ffedb5}#slots .letter[aria-invalid=true]{outline-color:#d86642;border-color:#d86642;background:#ffede5}.center{justify-content:center}.panel .row{flex-wrap:wrap}.panel .row .btn{flex:1;white-space:nowrap}audio{max-width:100%}select{max-width:52%;font-size:15px}#photo{max-height:180px;max-width:100%}button:disabled{opacity:.5}
 @media(max-width:600px){main{padding:0 16px 40px}header{height:76px;font-size:19px}.hero{padding:22px 18px 24px;border-radius:23px}.hero img{width:53%;right:-3%;bottom:3%}h1{font-size:clamp(21px,6.1vw,27px)}.dark{padding:13px 15px}.item{gap:10px;padding:13px 12px}.tabs button{padding:8px 13px}.pic{width:46px;height:46px}.word{font-size:19px}.camera{padding:9px 12px}.section{margin-top:24px}.status{font-size:12px}.sound{width:39px;height:39px}}
@@ -168,11 +168,7 @@ function finish(x){
  }
  x.history=[...(x.history||[]),{date:day(),hard:!!x.hard}];x.s=3;x.hard=false;x.resume=0
 }
-function runReview(){
- queue=pending()
- if(!queue.length)return plan()
- total=queue.length;next()
-}
+function runReview(){begin('review',pending())}
 function plan(){
  const a=allWords(),n=pending().length
  const tasks=db.lists.flatMap((l,i)=>l.words.map((x,j)=>({x,i,j}))).filter(t=>t.x.s===3).sort((a,b)=>a.x.due.localeCompare(b.x.due))
@@ -206,26 +202,30 @@ function backup(){
  try{
  const data=JSON.parse(await file.text());validate(data)
  if(!confirm('将新增 '+data.lists.length+' 份词单，保留原有词单。继续吗？'))return
- const updated={lists:[...data.lists,...db.lists],i:0}
+ for(const l of data.lists){delete l.uid;delete l.pack;for(const x of l.words)delete x.uid}
+ const updated={...db,lists:[...data.lists,...db.lists],i:0}
  localStorage.setItem('bearV1',JSON.stringify(updated));db=updated;migrate();tab=0;home();notice('已导入')
  }catch{notice('请检查备份格式或浏览器存储空间')}
  }
 }
 
 function home(){
+const ongoing=recover(list().uid),retry=ongoing?.phase==='retry',checking=ongoing&&ongoing.phase!=='learn'
 let a=words(),n=a.length,d=a.filter(x=>x.s===3).length
 page(`<header><div class="row">${logo}小熊单词屋</div><button class="btn camera" onclick="edit(false)">${cam}录入单词</button></header>
-<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt=""><span class="tag">★　学习进度</span><h1>${d===n?'这组学完啦！':'今天一起背单词！'}</h1><small>已学完 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${d===n?'再练一遍':a.some(x=>x.s)?'继续练习':'开始练习'} ${arrow}</button></section>
+<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt=""><span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组学完啦！':'今天一起背单词！'}</h1><small>已学完 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${checking?'继续检查':d===n?'再练一遍':a.some(x=>x.s)?'继续练习':'开始练习'} ${arrow}</button></section>
 <div class="reviewCard"><button onclick="plan()" style="text-align:left;flex:1">今日复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">全部词单 · 查看计划与记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button></div>
+<button class="item" style="width:100%;justify-content:space-between;margin-top:16px" onclick="shelf()"><span>小学词库</span><span class="link">五、六年级 · 20 组 ›</span></button>
+${recover('review')?'<button class="btn" onclick="runReview()">继续上次复习与听写</button>':''}
 <div class="between section"><h2>我的单词本</h2><select aria-label="切换词单" onchange="db.i=+this.value;save();tab=0;home()">${db.lists.map((l,i)=>'<option value="'+i+'" '+(db.i===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')}</select><button class="link" onclick="edit(true)">编辑</button></div>
 <div class="voicebar" style="justify-content:space-between"><button class="link" onclick="backup()">词单分享与备份 ›</button><button class="link row" onclick="voicePanel()">${speaker} 发音设置 ›</button></div><div class="tabs">${['全部 '+n,'待练习 '+(n-d),'已学完 '+d].map((t,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';home()">'+t+'</button>').join('')}</div>
-${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item"><button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'下次 '+(a[i].due||'').slice(5)][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词单独练习 · 进度保存在当前浏览器，请定期备份</p>`)}
+${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item"><button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'下次 '+(a[i].due||'').slice(5)][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词从这里开始练习 · 进度保存在当前浏览器，请定期备份</p>`)}
 const back=t=>'<header><button onclick="home()">‹ 返回</button>'+t+'<span></span></header>'
 function edit(old){
 page(back(old?'编辑词单':'添加词单')+`<div class="panel"><div class="row"><button class="btn" onclick="$('#snap').click()">${cam} 拍照</button><button class="btn camera" onclick="$('#file').click()">从相册选择</button></div><input hidden type="file" id="snap" accept="image/*" capture="environment"><input hidden type="file" id="file" accept="image/*"><img id="photo"><p class="muted" id="msg">请拍清楚印刷体英文单词列，尽量避开例句。<br>照片仅在本机识别，也可以直接粘贴词表。</p><label>词单名称</label><input id="name" maxlength="28" value="${old?esc(list().name):new Date().toLocaleDateString('zh-CN')+' 老师布置的单词'}"><label>每行一条，词组保留空格，也可用逗号分隔多条</label><textarea lang="en" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="look after 照顾&#10;apple 苹果">${old?words().map(x=>esc(x.w+' '+x.z)).join('\n'):''}</textarea><p id="count"></p><button id="save" class="btn">保存词单</button>${old&&db.lists.length>1?'<button class="link" id="del">删除此词单</button>':''}</div>`)
 let area=$('textarea'),parse=()=>{let m=new Map;for(const {w,z} of entries(area.value))if(!m.has(w)||z)m.set(w,{s:0,...(old?words().find(x=>x.w===w):{}),w,z:z||dict[w]?.[1]||''});return [...m.values()]}
 area.oninput=()=>$('#count').textContent='去重后共 '+parse().length+' 个单词';area.oninput()
-$('#save').onclick=()=>{let a=parse();if(!a.length)return notice('请先录入英文单词');let obj={name:$('#name').value.trim()||'新词单',words:a};if(old)db.lists[db.i]=obj;else{db.lists.unshift(obj);db.i=0}save();tab=0;home()}
+$('#save').onclick=()=>{let a=parse();if(!a.length)return notice('请先录入英文单词');let obj={name:$('#name').value.trim()||'新词单',words:a};if(old){delete db.sessions?.[list().uid];db.lists[db.i]={...list(),...obj}}else{db.lists.unshift(obj);db.i=0}save();tab=0;home()}
 if($('#del'))$('#del').onclick=()=>{if(confirm('删除这个词单和它的练习进度？')){db.lists.splice(db.i,1);db.i=tab=0;save();home()}}
 $('#snap').onchange=$('#file').onchange=async e=>{
 let f=e.target.files[0];if(!f)return
@@ -268,12 +268,6 @@ const generated=new Map()
 function loadTTS(){
  return ttsReady??=import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.min.js').then(({KokoroTTS})=>KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'})).catch(e=>{ttsReady=null;throw e})
 }
-function loadASR(){
- return asrReady??=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js').then(({pipeline,env})=>{
-  env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
-  return pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en',{dtype:'q8',device:'wasm'})
- }).catch(e=>{asrReady=null;throw e})
-}
 function limited(p,ms=90000){
  let t
  return Promise.race([p,new Promise((_,no)=>t=setTimeout(()=>no(Error('timeout')),ms))]).finally(()=>clearTimeout(t))
@@ -303,54 +297,137 @@ function feedback(text){
  if(!got){r.textContent='没有听清，请靠近一点再读。';return}
  if(got===wanted){
   r.textContent='听到了「'+current.w+'」，内容一致！'
-  m.disabled=false;m.onclick=advance;m.textContent='完成这个词条'
-  $('#localRead').hidden=true
+  readDone()
   return
  }
  const parts=wanted.split(' '),heard=got.split(' '),i=parts.findIndex((s,i)=>s!==heard[i])
  r.textContent='听到「'+text.trim()+'」。'+(parts.length>1&&i>=0?'注意第 '+(i+1)+' 个词 '+parts[i]+'，再连起来读。':'再听一遍，试着跟读。')
  say(current.w,true)
 }
-async function localListen(){
- cleanup();stopVoice()
- const id=epoch,b=$('#localRead'),r=$('#result'),m=$('#mic'),recButton=$('#record')
- let stream,rec,timer,closed=false
- const stop=()=>{clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop())}
- const end=()=>{stop();b.disabled=m.disabled=recButton.disabled=false;b.textContent='用 Whisper 再读';b.onclick=localListen}
- cleanup=()=>{closed=true;stop()}
- b.disabled=m.disabled=recButton.disabled=true
- r.textContent='正在准备 Whisper，首次使用需要下载模型…'
- try{
-  const transcribe=await limited(loadASR())
-  if(closed)return
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
-  if(closed)return stop()
-  const pieces=[]
-  rec=new MediaRecorder(stream)
-  rec.ondataavailable=e=>pieces.push(e.data)
-  rec.onerror=()=>{if(!closed){end();r.textContent='录音失败，请重试。'}}
-  rec.onstop=async()=>{
-   stop();if(closed)return
-   b.disabled=true;r.textContent='正在核对朗读…'
-   try{
-    const ctx=new OfflineAudioContext(1,16000,16000)
-    const decoded=await ctx.decodeAudioData(await new Blob(pieces,{type:rec.mimeType}).arrayBuffer())
-    const samples=decoded.getChannelData(0)
-    if(!samples.some(x=>Math.abs(x)>.012)){r.textContent='声音太轻了，请再读一次。';return}
-    const result=await limited(transcribe(samples,{max_new_tokens:48}),45000)
-    if(!closed&&id===epoch)feedback(result.text)
-   }catch{r.textContent='此设备无法处理录音，请使用系统识别或录音对比。'}
-   finally{if(!closed)end()}
-  }
-  rec.start();r.textContent='请读出完整内容，读完点结束。';b.disabled=false;b.textContent='结束并识别'
-  b.onclick=()=>{if(rec.state==='recording'){b.disabled=true;rec.stop()}}
-  timer=setTimeout(b.onclick,12000)
- }catch{if(!closed){end();r.textContent='模型加载或录音失败，请检查网络及麦克风权限，也可用系统识别。'}}
-}
+const packs=[[5, "人物与性格", [{"w": "polite", "z": "有礼貌的"}, {"w": "helpful", "z": "乐于助人的"}, {"w": "clever", "z": "聪明的"}, {"w": "funny", "z": "有趣的"}, {"w": "strict", "z": "严格的"}, {"w": "shy", "z": "害羞的"}, {"w": "kind", "z": "友善的"}, {"w": "young", "z": "年轻的"}, {"w": "hard-working", "z": "勤奋的"}, {"w": "friendly", "z": "友好的"}]], [5, "校园一周", [{"w": "monday", "z": "星期一"}, {"w": "tuesday", "z": "星期二"}, {"w": "wednesday", "z": "星期三"}, {"w": "thursday", "z": "星期四"}, {"w": "friday", "z": "星期五"}, {"w": "saturday", "z": "星期六"}, {"w": "sunday", "z": "星期日"}, {"w": "weekend", "z": "周末"}, {"w": "science", "z": "科学"}, {"w": "lesson", "z": "课"}]], [5, "健康饮食", [{"w": "breakfast", "z": "早餐"}, {"w": "lunch", "z": "午餐"}, {"w": "dinner", "z": "晚餐"}, {"w": "sandwich", "z": "三明治"}, {"w": "salad", "z": "沙拉"}, {"w": "delicious", "z": "美味的"}, {"w": "healthy", "z": "健康的"}, {"w": "fresh", "z": "新鲜的"}, {"w": "thirsty", "z": "口渴的"}, {"w": "hungry", "z": "饥饿的"}]], [5, "我的房间", [{"w": "bedroom", "z": "卧室"}, {"w": "kitchen", "z": "厨房"}, {"w": "window", "z": "窗户"}, {"w": "clock", "z": "时钟"}, {"w": "bottle", "z": "瓶子"}, {"w": "plant", "z": "植物"}, {"w": "between", "z": "在两者之间"}, {"w": "behind", "z": "在后面"}, {"w": "above", "z": "在上方"}, {"w": "in front of", "z": "在前面"}]], [5, "自然公园", [{"w": "forest", "z": "森林"}, {"w": "river", "z": "河流"}, {"w": "lake", "z": "湖泊"}, {"w": "mountain", "z": "山"}, {"w": "hill", "z": "小山"}, {"w": "bridge", "z": "桥"}, {"w": "village", "z": "村庄"}, {"w": "building", "z": "建筑物"}, {"w": "grass", "z": "草地"}, {"w": "flower", "z": "花"}]], [5, "四季与天气", [{"w": "spring", "z": "春天"}, {"w": "summer", "z": "夏天"}, {"w": "autumn", "z": "秋天"}, {"w": "winter", "z": "冬天"}, {"w": "season", "z": "季节"}, {"w": "warm", "z": "温暖的"}, {"w": "cool", "z": "凉爽的"}, {"w": "windy", "z": "有风的"}, {"w": "snowy", "z": "下雪的"}, {"w": "rainy", "z": "下雨的"}]], [5, "日常活动", [{"w": "get up", "z": "起床"}, {"w": "go to bed", "z": "上床睡觉"}, {"w": "go shopping", "z": "去购物"}, {"w": "do homework", "z": "做作业"}, {"w": "read books", "z": "读书"}, {"w": "play sports", "z": "做运动"}, {"w": "take a walk", "z": "散步"}, {"w": "wash clothes", "z": "洗衣服"}, {"w": "clean the room", "z": "打扫房间"}, {"w": "go swimming", "z": "去游泳"}]], [5, "兴趣与爱好", [{"w": "dance", "z": "跳舞"}, {"w": "sing", "z": "唱歌"}, {"w": "draw", "z": "画画"}, {"w": "swim", "z": "游泳"}, {"w": "cook", "z": "做饭"}, {"w": "paint", "z": "绘画"}, {"w": "play the piano", "z": "弹钢琴"}, {"w": "play football", "z": "踢足球"}, {"w": "ride a bike", "z": "骑自行车"}, {"w": "fly a kite", "z": "放风筝"}]], [5, "常用词 · 动物与自然", [{"w": "sheep", "z": "绵羊"}, {"w": "cow", "z": "奶牛"}, {"w": "rabbit", "z": "兔子"}, {"w": "lion", "z": "狮子"}, {"w": "duck", "z": "鸭子"}, {"w": "snake", "z": "蛇"}, {"w": "wolf", "z": "狼"}, {"w": "moon", "z": "月亮"}, {"w": "wind", "z": "风"}, {"w": "sunlight", "z": "阳光"}]], [5, "常用词 · 动作", [{"w": "choose", "z": "选择"}, {"w": "wear", "z": "穿戴"}, {"w": "pack", "z": "打包"}, {"w": "grow", "z": "生长"}, {"w": "teach", "z": "教"}, {"w": "smile", "z": "微笑"}, {"w": "believe", "z": "相信"}, {"w": "agree", "z": "同意"}, {"w": "finish", "z": "完成"}, {"w": "forget", "z": "忘记"}]], [6, "城市与问路", [{"w": "hospital", "z": "医院"}, {"w": "museum", "z": "博物馆"}, {"w": "cinema", "z": "电影院"}, {"w": "library", "z": "图书馆"}, {"w": "post office", "z": "邮局"}, {"w": "bookstore", "z": "书店"}, {"w": "crossing", "z": "十字路口"}, {"w": "turn left", "z": "左转"}, {"w": "turn right", "z": "右转"}, {"w": "go straight", "z": "直走"}]], [6, "出行与交通", [{"w": "subway", "z": "地铁"}, {"w": "train", "z": "火车"}, {"w": "plane", "z": "飞机"}, {"w": "ship", "z": "轮船"}, {"w": "taxi", "z": "出租车"}, {"w": "bus", "z": "公共汽车"}, {"w": "on foot", "z": "步行"}, {"w": "traffic lights", "z": "交通灯"}, {"w": "slow down", "z": "减速"}, {"w": "stop", "z": "停下"}]], [6, "职业与梦想", [{"w": "scientist", "z": "科学家"}, {"w": "pilot", "z": "飞行员"}, {"w": "coach", "z": "教练"}, {"w": "worker", "z": "工人"}, {"w": "driver", "z": "司机"}, {"w": "teacher", "z": "教师"}, {"w": "doctor", "z": "医生"}, {"w": "nurse", "z": "护士"}, {"w": "farmer", "z": "农民"}, {"w": "police officer", "z": "警察"}]], [6, "情绪与感受", [{"w": "angry", "z": "生气的"}, {"w": "afraid", "z": "害怕的"}, {"w": "sad", "z": "伤心的"}, {"w": "worried", "z": "担心的"}, {"w": "happy", "z": "开心的"}, {"w": "excited", "z": "兴奋的"}, {"w": "tired", "z": "疲惫的"}, {"w": "nervous", "z": "紧张的"}, {"w": "feel", "z": "感到"}, {"w": "take a deep breath", "z": "深呼吸"}]], [6, "比较与描述", [{"w": "taller", "z": "更高的"}, {"w": "shorter", "z": "更矮的"}, {"w": "older", "z": "年龄更大的"}, {"w": "younger", "z": "更年轻的"}, {"w": "longer", "z": "更长的"}, {"w": "heavier", "z": "更重的"}, {"w": "stronger", "z": "更强壮的"}, {"w": "bigger", "z": "更大的"}, {"w": "smaller", "z": "更小的"}, {"w": "thinner", "z": "更瘦的"}]], [6, "周末计划", [{"w": "tomorrow", "z": "明天"}, {"w": "tonight", "z": "今晚"}, {"w": "next week", "z": "下周"}, {"w": "visit", "z": "拜访"}, {"w": "travel", "z": "旅行"}, {"w": "take a trip", "z": "去旅行"}, {"w": "see a film", "z": "看电影"}, {"w": "dictionary", "z": "词典"}, {"w": "postcard", "z": "明信片"}, {"w": "comic book", "z": "漫画书"}]], [6, "过去的故事", [{"w": "yesterday", "z": "昨天"}, {"w": "last night", "z": "昨晚"}, {"w": "last week", "z": "上周"}, {"w": "went", "z": "去了"}, {"w": "saw", "z": "看见了"}, {"w": "ate", "z": "吃了"}, {"w": "bought", "z": "买了"}, {"w": "took", "z": "拿了"}, {"w": "slept", "z": "睡了"}, {"w": "drank", "z": "喝了"}]], [6, "常用短语", [{"w": "look after", "z": "照顾"}, {"w": "look for", "z": "寻找"}, {"w": "look up", "z": "查阅"}, {"w": "take care of", "z": "照料"}, {"w": "put on", "z": "穿上"}, {"w": "take off", "z": "脱下"}, {"w": "turn on", "z": "打开开关"}, {"w": "turn off", "z": "关闭开关"}, {"w": "listen to", "z": "听"}, {"w": "wait for", "z": "等待"}]], [6, "常用词 · 科学探索", [{"w": "planet", "z": "行星"}, {"w": "space", "z": "太空"}, {"w": "universe", "z": "宇宙"}, {"w": "solar", "z": "太阳的"}, {"w": "magnet", "z": "磁铁"}, {"w": "oxygen", "z": "氧气"}, {"w": "electricity", "z": "电"}, {"w": "environment", "z": "环境"}, {"w": "discover", "z": "发现"}, {"w": "protect", "z": "保护"}]], [6, "常用词 · 成长", [{"w": "habit", "z": "习惯"}, {"w": "choice", "z": "选择"}, {"w": "mistake", "z": "错误"}, {"w": "goal", "z": "目标"}, {"w": "prepare", "z": "准备"}, {"w": "discuss", "z": "讨论"}, {"w": "describe", "z": "描述"}, {"w": "attention", "z": "注意力"}, {"w": "experience", "z": "经历"}, {"w": "future", "z": "未来"}]]]
+function shelf(g=5){
+ page(back('小学词库')+`<div class="tabs center">${[5,6].map(n=>'<button class="'+(n===g?'on':'')+'" onclick="shelf('+n+')">'+(n===5?'五':'六')+'年级</button>').join('')}</div>
+ <p class="muted">每组 10 条 · 按主题选学，年级仅供参考</p>
+ ${packs.map(([grade,title,a],i)=>grade!==g?'':`<button class="item" style="width:100%" onclick="pack(${i})"><span class="word" style="font-size:17px">${title}<small>${a.slice(0,3).map(x=>x.w).join(' · ')}</small></span><span class="link">${db.lists.some(l=>l.pack===i)?'已加入':'查看'} ›</span></button>`).join('')}
+ <details class="note"><summary>词库来源与许可</summary>常用词选自 <a href="https://github.com/capheshift/English3000Data">English3000Data</a>，其余主题、中文释义和年级分组为本站编排。<pre style="white-space:pre-wrap;overflow-wrap:anywhere">The MIT License (MIT)
 
-function start(i){queue=i===undefined?words().filter(x=>x.s<3):[words()[i]];if(!queue.length)queue=words().slice();total=queue.length;next()}
-function next(){current=queue.shift();if(!current){page(back('练习完成')+'<section class="panel"><img width="220" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg=="><h1>太棒了！</h1><p>完成了 '+total+' 个单词的练习</p><button class="btn" onclick="tab=0;home()">回到单词本</button></section>');return}stage=current.s===3?(current.resume||0):current.s;practice()}
-function advance(){stage++;if(stage===3)finish(current);else if(current.s===3)current.resume=stage;else current.s=stage;save();if(stage===3)next();else practice()}
+Copyright (c) 2015 Tam Pham &lt;tampham47@live.com&gt; (capheshift.tumblr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+</pre></details>`)
+}
+function pack(i){
+ const [grade,title,a]=packs[i],k=db.lists.findIndex(l=>l.pack===i)
+ page('<header><button onclick="shelf('+grade+')">‹ 词库</button>'+title+'</header><button class="btn" style="width:100%;margin-bottom:20px" id="join">'+(k<0?'加入单词本':'打开已加入的词单')+'</button>'+a.map((x,j)=>`<div class="item"><span class="word">${x.w}<small>${x.z}</small></span><button class="sound" onclick="say(packs[${i}][2][${j}].w)">${speaker}</button></div>`).join(''))
+ $('#join').onclick=()=>{
+ if(k<0)db.lists.unshift({name:(grade===5?'五':'六')+'年级 · '+title,pack:i,words:a.map(x=>({...x,s:0}))})
+ db.i=Math.max(k,0);tab=0;save();home()
+ }
+}
+function uid(x){return x.uid??=(Date.now().toString(36)+Math.random().toString(36).slice(2))}
+function byID(id){return allWords().find(x=>x.uid===id)}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+let round,quiz=false
+function recover(key){
+ const s=db.sessions?.[key]
+ if(!s)return null
+ for(const field of ['ids','todo','test','miss'])s[field]=s[field].filter(id=>byID(id))
+ if(!s.ids.length||(!s.todo.length&&!s.test.length)){delete db.sessions[key];return null}
+ return s
+}
+function begin(key,items,first){
+ db.sessions??={}
+ round=recover(key)
+ if(!round){
+  const ids=items.map(uid)
+  if(!ids.length)return home()
+  round=db.sessions[key]={key,ids,todo:ids.slice(),test:[],miss:[],streak:{},phase:'learn'}
+ }else if(first&&round.phase==='learn'){
+  const id=uid(first)
+  if(!round.ids.includes(id))round.ids.push(id)
+  round.todo=[id,...round.todo.filter(k=>k!==id)]
+ }
+ next()
+}
+function start(i){
+ const a=words(),first=a[i]
+ let remaining=a.filter(x=>x.s<3)
+ if(!remaining.length)remaining=a.slice()
+ if(first)remaining=[first,...remaining.filter(x=>x!==first)]
+ begin(uid(list()),remaining,first)
+}
+function next(){
+ if(!round.todo.length&&round.phase==='learn'){
+  round.phase='test';round.test=shuffle(round.ids.slice())
+ }
+ quiz=round.phase!=='learn'
+ let ids=quiz?round.test:round.todo
+ if(!ids.length){
+  const hard=round.miss.map(byID).filter(Boolean)
+  delete db.sessions[round.key];save()
+  page(back('本轮完成')+`<section class="panel"><img width="150" src="bear-180.png" style="border-radius:34px"><h1>全部过关啦！</h1><p>随机听写 ${round.ids.length} 条 · 首次拼对 ${round.ids.length-(round.errors||[]).length} 条</p>${hard.length?'<p>已连续拼对 3 次，明天再巩固</p>'+hard.map(x=>'<div class="item"><b>'+esc(x.w)+'</b> '+esc(x.z)+'</div>').join(''):'<p>这次听写全对，真棒！</p>'}<button class="btn" onclick="tab=0;home()">完成</button></section>`)
+  return
+ }
+ current=byID(ids[0]);total=round.ids.length;queue=ids.slice(1)
+ stage=quiz?1:current.s===3?(current.resume||0):current.s
+ save();practice()
+}
+function advance(){
+ if(quiz)return
+ stage++
+ if(stage===3){finish(current);round.todo.shift();next();return}
+ if(current.s===3)current.resume=stage;else current.s=stage
+ save();practice()
+}
+function score(correct){
+ const id=round.test.shift(),x=byID(id)
+ if(!correct){round.errors??=[];if(round.phase==='test'&&!round.errors.includes(id))round.errors.push(id);
+  if(!round.miss.includes(id))round.miss.push(id)
+  round.streak[id]=0;x.due=day(1);x.level=0
+  if(x.history?.length)x.history[x.history.length-1].hard=true
+ }else if(round.miss.includes(id))round.streak[id]=(round.streak[id]||0)+1
+ if(!round.test.length){
+  round.phase='retry'
+  round.test=shuffle(round.miss.filter(k=>round.streak[k]<3))
+  if(round.test.length>1&&round.test[0]===id)round.test.push(round.test.shift())
+ }
+ save()
+ return correct?(round.miss.includes(id)?'连续拼对 '+round.streak[id]+' / 3 次':'拼对啦！'):'记一记，稍后再练'
+}
+function later(fn,ms){const id=epoch;setTimeout(()=>{if(epoch===id)fn()},ms)}
+function showScore(right){
+ $("form").onsubmit=e=>e.preventDefault()
+ const msg=score(right)
+ $('#hint').remove()
+ $('form').innerHTML='<div id="slots">'+esc(current.w)+'</div><p>'+msg+'</p>'+(right?'':'<button class="btn" type="button" onclick="next()">记住了，继续</button>')
+ if(right)later(next,800);else say(current.w,true)
+}
+function readDone(){
+ if(stage!==2||quiz)return;const captured=current
+ $('#mic').disabled=true;$('#record').disabled=true
+ $('#result').textContent='完成啦！'
+ later(()=>{if(current===captured)advance()},650)
+}
 function practice(){
 let {w,z}=current,read=stage===2
 let index=0
@@ -361,10 +438,13 @@ mask=[...w].map(c=>{
 })
 if(!mask.some(Boolean))mask[0]=true
 let ans=[...w].filter((_,i)=>mask[i]).join('')
-page(back((total-queue.length)+' / '+total)+`<div class="tabs center">${['补字母','完整拼写','开口读'].map((x,i)=>'<button disabled style="opacity:1" class="'+(stage===i?'on':'')+'">'+(i+1)+' '+x+'</button>').join('')}</div>
-<section class="panel">${dict[w]?pic(w):logo}<h1>${read?w:esc(z)||'听音写单词'}</h1>${read?esc(z):''}<div class="row center"><button class="btn camera" onclick="say(current.w)">${speaker}听示范</button><button class="btn camera" onclick="say(current.w,true)">慢速听</button></div>
-${read?`<p class="muted">跟着小熊读一遍，找个安静的地方吧。</p><button class="btn" id="mic" onclick="listen()">系统识别 · 开始朗读</button><button type="button" class="btn camera" id="localRead" onclick="localListen()">Whisper 本机识别</button><small>首次使用 Whisper 需下载模型，建议使用 Wi-Fi。请等提示后再读。</small><p id="result" aria-live="polite"></p><div id="play"></div><button class="link" id="record" onclick="record()">录音对比</button><p class="muted">自动识别只能核对听到的单词，可能由系统在线处理语音。也可以本机录音，家长听后确认。</p><button class="link" onclick="if(confirm('家长已听过并确认读音正确？'))advance()">家长确认读对了</button>`:`<form><div id="slots">${slots(w)}</div>${keyboard()}<p id="result" aria-live="polite"></p><button class="btn">检查答案</button></form><button class="link" id="hint">看一下单词</button>`}</section>`)
-if(read)return
+page(back(round.phase==='retry'?'错词巩固':(quiz?'随机听写 · ':'')+(total-queue.length)+' / '+total)+`<div class="tabs center" style="display:${quiz?'none':'flex'}">${['补字母','完整拼写','开口读'].map((x,i)=>'<button disabled style="opacity:1" class="'+(stage===i?'on':'')+'">'+(i+1)+' '+x+'</button>').join('')}</div>
+<section class="panel">${quiz?'<span class="tag">'+(round.phase==='retry'?'连续拼对 '+(round.streak[current.uid]||0)+' / 3 次':'听一听，完整拼写')+'</span>':dict[w]?pic(w):logo}<h1>${read?w:esc(z)||'听音写单词'}</h1>${read?esc(z):''}<div class="row center"><button class="btn camera" onclick="say(current.w)">${speaker}听示范</button><button class="btn camera" onclick="say(current.w,true)">慢速听</button></div>
+${read?`<p class="muted">先听示范，再读一遍。</p><button class="btn" id="mic" onclick="listen()">点我跟读</button><p id="result" aria-live="polite"></p><div id="play"></div><button class="link" id="record" onclick="record()">录音对比</button><p class="muted">系统识别可能在线处理声音，只核对朗读内容。也可用本机录音，请家长听读。</p><button class="btn camera" onclick="advance()">家长确认读对了</button>`:`<form><div id="slots">${slots(w)}</div>${keyboard()}<p id="result" aria-live="polite"></p><button class="btn">检查答案</button></form><button class="link" id="hint">看一下单词</button>`}</section>`)
+if(read){
+ if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){$('#mic').onclick=record;$('#mic').textContent='录下我的声音';$('#record').hidden=true;$('#result').textContent='本浏览器使用录音回放，请家长确认。'}
+ say(w);return
+}
 const cells=Array.from(document.querySelectorAll('.letter')),r=$('#result')
 let active=0;function go(i){const cell=cells[i];if(cell){cell.focus();cell.select()}}
 function fill(i,text){
@@ -409,12 +489,14 @@ $('#keys').onpointerdown=e=>e.preventDefault()
 $('#keys').onclick=e=>{if(e.target.dataset.key)typeKey(e.target.dataset.key)}
 go(0)
 say(w)
-$('#hint').onclick=()=>{current.hard=true;save();r.textContent='记一记：'+w;say(w,true)}
+if(quiz)$('#hint').textContent='想不起来了，查看答案'
+$('#hint').onclick=()=>{if(quiz)return showScore(false);current.hard=true;if(!round.miss.includes(current.uid)){round.miss.push(current.uid);round.streak[current.uid]=0}save();r.textContent='记一记：'+w;say(w,true)}
 $('form').onsubmit=e=>{
  e.preventDefault()
  const idx=cells.findIndex((cell,i)=>cell.value!==ans[i])
+ if(quiz&&cells.every(c=>c.value))return showScore(idx===-1)
  if(idx!==-1){
-  const cell=cells[idx];if(cell.value){current.hard=true;save()}
+  const cell=quiz?cells.find(c=>!c.value):cells[idx];if(cell.value){current.hard=true;save();if(!round.miss.includes(current.uid)){round.miss.push(current.uid);round.streak[current.uid]=0;save()}}
   cell.setAttribute('aria-invalid','true')
   r.textContent=cell.value?'再想想这个字母吧':'这里还空着哦'
   go(idx);return
@@ -426,9 +508,9 @@ $('form').onsubmit=e=>{
 function listen(){
 cleanup();stopVoice()
 let R=window.SpeechRecognition||window.webkitSpeechRecognition,m=$('#mic'),r=$('#result'),w=current.w
-if(!R){r.textContent='请试试 Whisper 本机识别或录音对比。';return}
-let a=new R(),id=epoch;a.lang='en-US';a.maxAlternatives=3;$('#localRead').disabled=true;m.disabled=true;m.textContent='正在听…';r.textContent='';$('#record').disabled=true
-let end=()=>{m.disabled=false;m.textContent='再读一次';if(id===epoch){$('#record').disabled=false;$('#localRead').disabled=false}}
+if(!R){r.textContent='请使用录音对比。';return}
+let a=new R(),id=epoch;a.lang='en-US';a.maxAlternatives=3;m.disabled=true;m.textContent='正在听…';r.textContent='';$('#record').disabled=true
+let end=()=>{m.disabled=false;m.textContent='再读一次';if(id===epoch){$('#record').disabled=false;}}
 cleanup=()=>{a.onresult=a.onerror=a.onend=null;a.abort();end()}
 a.onerror=()=>r.textContent='没听清，请检查麦克风权限或使用录音对比。'
 a.onend=end
@@ -442,11 +524,11 @@ try{a.start()}catch{end();r.textContent='无法开始识别，请用录音对比
 }
 async function record(){
 cleanup();stopVoice();let b=$('#record'),m=$('#mic'),box=$('#play'),id=epoch,stream
-b.disabled=m.disabled=true;$('#localRead').disabled=true
+b.hidden=false;b.disabled=m.disabled=true;
 try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let stop=()=>stream.getTracks().forEach(x=>x.stop());if(id!==epoch)return stop()
-let rec=new MediaRecorder(stream),chunks=[],url;rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{stop();if(id!==epoch)return;url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));box.innerHTML='<p>听听自己的声音</p><audio controls src="'+url+'"></audio>';b.textContent='重新录音';b.onclick=record;m.disabled=false;$('#localRead').disabled=false}
+let rec=new MediaRecorder(stream),chunks=[],url;rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{stop();if(id!==epoch)return;url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));box.innerHTML='<p>听听自己的声音</p><audio controls src="'+url+'"></audio>';b.textContent='重新录音';b.onclick=record;m.disabled=false;}
 rec.start();b.disabled=false;b.textContent='结束录音';b.onclick=()=>{if(rec.state==='recording')rec.stop()};let timer=setTimeout(b.onclick,8000);cleanup=()=>{clearTimeout(timer);stop();if(url){URL.revokeObjectURL(url);box.innerHTML=''}}
-}catch{stream?.getTracks().forEach(t=>t.stop());b.disabled=m.disabled=false;if(id===epoch)$('#localRead').disabled=false;notice('无法录音，请允许麦克风权限或请家长听读')}}
+}catch{stream?.getTracks().forEach(t=>t.stop());b.disabled=m.disabled=false;notice('无法录音，请允许麦克风权限或请家长听读')}}
 migrate()
 home()
 let shownDay=day()
