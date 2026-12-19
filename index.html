@@ -284,8 +284,69 @@ function setCode(){
  }
  if($('#off'))$('#off').onclick=()=>{localStorage.removeItem('bearParentLock');home()}
 }
+const aiBase='https://ihengli.github.io/bear-word-house/#words='
+const aiPrompt='请从老师的图片中按顺序提取要求掌握的英文单词和词组，去重，保留完整词组、连字符和撇号，配简短中文释义。不要姓名、班级、例句或标题，不确定的请另行说明。先给一个可点击的 Markdown 链接，格式为 [导入小熊单词屋]('+aiBase+'look_after~照顾!get_up~起床)，替换为图中的实际内容，英文空格用下划线，英文和中文用 ~ 分隔，各条用 ! 分隔。再给一份纯文本备用，每行英文加空格加中文。'
+function aiRows(raw){
+ let lines=raw.trim(),bad=[],map=new Map
+ if(lines.includes('#words=')){
+  try{lines=decodeURIComponent(lines.split('#words=')[1].split(/[)\s]/)[0]).replaceAll('!','\n').replaceAll('~',' ')}
+  catch{return {bad:['链接不完整，请粘贴纯文本'],items:[]}}
+ }
+ for(let line of lines.split(/\r?\n/)){
+  line=line.normalize('NFKC').replace(/[’‘]/g,"'").replace(/[_|]/g,' ').replace(/[*`]/g,'').trim().replace(/^(?:[-•]|\d+[.)、])\s*/,'').replace(/\s+/g,' ')
+  if(!line)continue
+  let m=line.match(/^([a-z]+(?:[ '-][a-z]+)*)\s*[:：,–—-]?\s*([\u3400-\u9fff][\u3400-\u9fff、,;()。… ]*)$/i)
+  if(!m){bad.push(line);continue}
+  let w=m[1].toLowerCase(),z=m[2]
+  if(map.has(w)&&map.get(w).z!==z)bad.push(line)
+  else map.set(w,{w,z,s:0})
+ }
+ return {bad,items:[...map.values()]}
+}
+function aiImport(data=''){
+ page(parentBack('AI 词单导入')+`<section class="panel">
+ <h2>从老师的图片提取词单</h2>
+ <p class="muted">遮住姓名和班级，把图片与下方提示词发给 ChatGPT、豆包或 WorkBuddy。点开 AI 返回的链接，或把词单粘贴到这里。</p>
+ <button class="btn camera" id="copyPrompt">复制 AI 提示词</button>
+ <label for="aiName">词单名称</label><input id="aiName" maxlength="50" value="课堂词单 · ${new Date().toLocaleDateString('zh-CN')}">
+ <label for="aiText">每行一个单词或词组，后面写中文</label>
+ <textarea id="aiText" placeholder="look after 照顾&#10;get up 起床" style="min-height:116px"></textarea>
+ <div id="aiCount" role="status" style="margin:12px 0"></div>
+ <div id="aiList" style="max-height:24vh;overflow:auto;text-align:left"></div>
+ <button class="btn" id="aiSave">确认导入并设为当前词单</button>
+ <button class="btn camera" id="aiLink">复制词单链接</button>
+ <p class="muted">仅保存在当前浏览器。换设备时，在孩子的浏览器打开链接并确认。拿到链接的人可以看到词单。</p></section>`)
+ const area=$('#aiText'),saveBtn=$('#aiSave'),link=$('#aiLink')
+ async function copy(text){try{await navigator.clipboard.writeText(text);notice('已复制')}catch{prompt('请手动复制',text)}}
+ $('#copyPrompt').onclick=()=>copy(aiPrompt)
+ area.value=data
+ function refresh(){
+  let {items,bad}=aiRows(area.value)
+  if(area.value.includes('#words=')&&!bad.length&&items.length)area.value=items.map(x=>x.w+' '+x.z).join('\n')
+  $('#aiCount').textContent='去重后共 '+items.length+' 条'+(bad.length?' · 请修改或删除未识别或冲突的内容「'+bad[0].slice(0,30)+'」':'')
+  $('#aiList').innerHTML=items.map(x=>'<div class="item"><b>'+esc(x.w)+'</b><span>'+esc(x.z)+'</span></div>').join('')
+  saveBtn.disabled=link.disabled=!items.length||!!bad.length
+  return saveBtn.disabled?[]:items
+ }
+ area.oninput=refresh;refresh()
+ link.onclick=()=>{const a=refresh();if(a.length)copy(aiBase+a.map(x=>x.w.replaceAll(' ','_')+'~'+encodeURIComponent(x.z)).join('!'))}
+ saveBtn.onclick=()=>{
+  const a=refresh();if(!a.length)return
+  const k=db.lists.findIndex(l=>l.words.length===a.length&&l.words.every((x,i)=>x.w===a[i].w&&x.z===a[i].z))
+  if(k<0)db.lists.unshift({name:$('#aiName').value.trim()||'课堂词单',words:a})
+  db.i=Math.max(0,k);tab=0;save();home();notice(k<0?'词单已导入':'已切换至已有词单，保留练习进度')
+ }
+}
+function receiveWords(){
+ const data=location.hash
+ if(!data.startsWith('#words='))return
+ try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ parentGate(()=>aiImport(data))
+}
+
 function parentHub(){
  const tools=[
+ ['aiImport()','AI 词单导入','用图片生成词单链接，或粘贴 AI 整理的内容'],
  ['edit(false)','新建词单','拍照、选照片或手动输入'],
  ['shelf()','小学词库','五、六年级 · 选择主题加入单词本'],
  ['edit(true)','编辑当前词单',list().name],
@@ -627,6 +688,7 @@ rec.start();b.disabled=false;b.textContent='结束录音';b.onclick=()=>{if(rec.
 }catch{stream?.getTracks().forEach(t=>t.stop());b.disabled=m.disabled=false;notice('无法录音，请允许麦克风权限或请家长听读')}}
 migrate()
 home()
+if(typeof location!=='undefined'){window.addEventListener('hashchange',receiveWords);receiveWords()}
 let shownDay=day()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shownDay!==day()){shownDay=day();if($('.reviewCard'))home();else if($('#futureBtn'))plan()}})
 </script></html>
