@@ -92,6 +92,22 @@ body:has(#bookPicker[open]){overflow:hidden}
 .dictAnswer summary{cursor:pointer;padding:14px;font-weight:650}
 .dictAnswer strong{display:block;font-size:30px;color:#412f28;margin-bottom:8px}
 .dictAnswer[open]{padding-bottom:18px;background:#fff6df;border-radius:16px}
+.studyEntry,.errItem,.soundCard{background:white;border:1px solid #eee2d2;border-radius:19px;padding:16px;margin-top:14px;text-align:left;overflow-wrap:anywhere}
+.studyEntry,.errActions{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studyEntry small,.errItem small{color:#926232}
+.errActions .btn{white-space:nowrap;padding:13px 16px}
+.errItem strong{font-size:25px;margin-right:6px}
+.errItem em{color:#bf3f2b;font-style:normal;background:#ffe8db;border-radius:5px}
+.errItem .link{min-height:42px}
+.studyLinks,.compareSounds,.soundTabs{display:flex;gap:10px}
+.studyLinks .studyEntry{flex:1;flex-direction:column;gap:5px;align-items:start;padding:14px 16px}
+.soundTabs{flex-wrap:wrap;justify-content:center;max-height:142px;overflow:auto;padding:4px;margin:14px 0}
+.soundTabs button,.compareSounds button{background:#f6f0e8;border-radius:16px;min-height:44px;padding:9px 16px}
+.soundTabs button[aria-pressed=true]{background:#ffda69}
+.compareSounds{margin:18px 0;flex-wrap:wrap}
+.compareSounds button{background:#fff6dc;font-size:22px;flex:1;overflow-wrap:anywhere;min-width:105px}
+.phonics h2,.phonics .muted{overflow-wrap:anywhere;margin:12px 0}
+.phonics mark{color:#9c400e;background:#ffdc83;border-radius:5px}
 </style><main></main><div hidden id="toast" role="status"></div><script>const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const svg=(d,n=22)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
 const cam=svg('<path d="M5 6h2l2-3h6l2 3h3q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 3-2Z"/><circle cx="12" cy="13" r="4"/>',20),speaker=svg('<path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>'),arrow=svg('<path d="M4 12h16m-7-7 7 7-7 7"/>',19),logo=svg('<g fill="#ffb356" stroke="#573121" stroke-width="1.4"><circle cx="5" cy="6" r="3.5"/><circle cx="19" cy="6" r="3.5"/><path d="M1.5 14C1.5 0 22.5 0 22.5 14C22.5 24 1.5 24 1.5 14Z"/></g><ellipse cx="12" cy="16" rx="5" ry="3.7" fill="#ffedce" stroke="none"/><path d="M7.5 12v.5m9-.5v.5m-5 2h1"/>',36)
@@ -314,7 +330,2095 @@ function lastCard(t){
  return `<div class="reviewCard" style="background:#ffeadf"><div>上周巩固 · ${t.items.length} 个<small style="display:block;margin-top:5px">${done?'今天已完成 ✓':t.active?'已通过 '+t.count+' / '+t.items.length+' 个':t.left.some(x=>x.s<3)?'先补练，再随机听写':'随机听写 · 错词再练'}</small></div><button class="btn" onclick="dailyStart('last')">${done?'再练一次':t.active?'继续':'去巩固'}</button></div>`
 }
 
-const intervals=[1,3,7,14,30],allWords=()=>db.lists.flatMap(l=>l.words)
+/* ts-fsrs 5.2.3
+MIT License
+
+Copyright (c) 2025 Open Spaced Repetition
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const memoryLib=(()=>{const exports={},module={exports};
+(function (global, factory) {
+  typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports) :
+  typeof define === 'function' && define.amd ? define(['exports'], factory) :
+  (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory(global.FSRS = {}));
+})(this, (function (exports) { 'use strict';
+
+  var State = /* @__PURE__ */ ((State2) => {
+    State2[State2["New"] = 0] = "New";
+    State2[State2["Learning"] = 1] = "Learning";
+    State2[State2["Review"] = 2] = "Review";
+    State2[State2["Relearning"] = 3] = "Relearning";
+    return State2;
+  })(State || {});
+  var Rating = /* @__PURE__ */ ((Rating2) => {
+    Rating2[Rating2["Manual"] = 0] = "Manual";
+    Rating2[Rating2["Again"] = 1] = "Again";
+    Rating2[Rating2["Hard"] = 2] = "Hard";
+    Rating2[Rating2["Good"] = 3] = "Good";
+    Rating2[Rating2["Easy"] = 4] = "Easy";
+    return Rating2;
+  })(Rating || {});
+
+  var __defProp$6 = Object.defineProperty;
+  var __defProps$2 = Object.defineProperties;
+  var __getOwnPropDescs$2 = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols$2 = Object.getOwnPropertySymbols;
+  var __hasOwnProp$2 = Object.prototype.hasOwnProperty;
+  var __propIsEnum$2 = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp$6 = (obj, key, value) => key in obj ? __defProp$6(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues$2 = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp$2.call(b, prop))
+        __defNormalProp$6(a, prop, b[prop]);
+    if (__getOwnPropSymbols$2)
+      for (var prop of __getOwnPropSymbols$2(b)) {
+        if (__propIsEnum$2.call(b, prop))
+          __defNormalProp$6(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps$2 = (a, b) => __defProps$2(a, __getOwnPropDescs$2(b));
+  class TypeConvert {
+    static card(card) {
+      return __spreadProps$2(__spreadValues$2({}, card), {
+        state: TypeConvert.state(card.state),
+        due: TypeConvert.time(card.due),
+        last_review: card.last_review ? TypeConvert.time(card.last_review) : void 0
+      });
+    }
+    static rating(value) {
+      if (typeof value === "string") {
+        const firstLetter = value.charAt(0).toUpperCase();
+        const restOfString = value.slice(1).toLowerCase();
+        const ret = Rating[`${firstLetter}${restOfString}`];
+        if (ret === void 0) {
+          throw new Error(`Invalid rating:[${value}]`);
+        }
+        return ret;
+      } else if (typeof value === "number") {
+        return value;
+      }
+      throw new Error(`Invalid rating:[${value}]`);
+    }
+    static state(value) {
+      if (typeof value === "string") {
+        const firstLetter = value.charAt(0).toUpperCase();
+        const restOfString = value.slice(1).toLowerCase();
+        const ret = State[`${firstLetter}${restOfString}`];
+        if (ret === void 0) {
+          throw new Error(`Invalid state:[${value}]`);
+        }
+        return ret;
+      } else if (typeof value === "number") {
+        return value;
+      }
+      throw new Error(`Invalid state:[${value}]`);
+    }
+    static time(value) {
+      const date = new Date(value);
+      if (typeof value === "object" && value !== null && !Number.isNaN(Date.parse(value) || +date)) {
+        return date;
+      } else if (typeof value === "string") {
+        const timestamp = Date.parse(value);
+        if (!Number.isNaN(timestamp)) {
+          return new Date(timestamp);
+        } else {
+          throw new Error(`Invalid date:[${value}]`);
+        }
+      } else if (typeof value === "number") {
+        return new Date(value);
+      }
+      throw new Error(`Invalid date:[${value}]`);
+    }
+    static review_log(log) {
+      return __spreadProps$2(__spreadValues$2({}, log), {
+        due: TypeConvert.time(log.due),
+        rating: TypeConvert.rating(log.rating),
+        state: TypeConvert.state(log.state),
+        review: TypeConvert.time(log.review)
+      });
+    }
+  }
+
+  Date.prototype.scheduler = function(t, isDay) {
+    return date_scheduler(this, t, isDay);
+  };
+  Date.prototype.diff = function(pre, unit) {
+    return date_diff(this, pre, unit);
+  };
+  Date.prototype.format = function() {
+    return formatDate(this);
+  };
+  Date.prototype.dueFormat = function(last_review, unit, timeUnit) {
+    return show_diff_message(this, last_review, unit, timeUnit);
+  };
+  function date_scheduler(now, t, isDay) {
+    return new Date(
+      isDay ? TypeConvert.time(now).getTime() + t * 24 * 60 * 60 * 1e3 : TypeConvert.time(now).getTime() + t * 60 * 1e3
+    );
+  }
+  function date_diff(now, pre, unit) {
+    if (!now || !pre) {
+      throw new Error("Invalid date");
+    }
+    const diff = TypeConvert.time(now).getTime() - TypeConvert.time(pre).getTime();
+    let r = 0;
+    switch (unit) {
+      case "days":
+        r = Math.floor(diff / (24 * 60 * 60 * 1e3));
+        break;
+      case "minutes":
+        r = Math.floor(diff / (60 * 1e3));
+        break;
+    }
+    return r;
+  }
+  function formatDate(dateInput) {
+    const date = TypeConvert.time(dateInput);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const seconds = date.getSeconds();
+    return `${year}-${padZero(month)}-${padZero(day)} ${padZero(hours)}:${padZero(
+    minutes
+  )}:${padZero(seconds)}`;
+  }
+  function padZero(num) {
+    return num < 10 ? `0${num}` : `${num}`;
+  }
+  const TIMEUNIT = [60, 60, 24, 31, 12];
+  const TIMEUNITFORMAT = ["second", "min", "hour", "day", "month", "year"];
+  function show_diff_message(due, last_review, unit, timeUnit = TIMEUNITFORMAT) {
+    due = TypeConvert.time(due);
+    last_review = TypeConvert.time(last_review);
+    if (timeUnit.length !== TIMEUNITFORMAT.length) {
+      timeUnit = TIMEUNITFORMAT;
+    }
+    let diff = due.getTime() - last_review.getTime();
+    let i = 0;
+    diff /= 1e3;
+    for (i = 0; i < TIMEUNIT.length; i++) {
+      if (diff < TIMEUNIT[i]) {
+        break;
+      } else {
+        diff /= TIMEUNIT[i];
+      }
+    }
+    return `${Math.floor(diff)}${unit ? timeUnit[i] : ""}`;
+  }
+  function fixDate(value) {
+    return TypeConvert.time(value);
+  }
+  function fixState(value) {
+    return TypeConvert.state(value);
+  }
+  function fixRating(value) {
+    return TypeConvert.rating(value);
+  }
+  const Grades = Object.freeze([
+    Rating.Again,
+    Rating.Hard,
+    Rating.Good,
+    Rating.Easy
+  ]);
+  const FUZZ_RANGES = [
+    {
+      start: 2.5,
+      end: 7,
+      factor: 0.15
+    },
+    {
+      start: 7,
+      end: 20,
+      factor: 0.1
+    },
+    {
+      start: 20,
+      end: Infinity,
+      factor: 0.05
+    }
+  ];
+  function get_fuzz_range(interval, elapsed_days, maximum_interval) {
+    let delta = 1;
+    for (const range of FUZZ_RANGES) {
+      delta += range.factor * Math.max(Math.min(interval, range.end) - range.start, 0);
+    }
+    interval = Math.min(interval, maximum_interval);
+    let min_ivl = Math.max(2, Math.round(interval - delta));
+    const max_ivl = Math.min(Math.round(interval + delta), maximum_interval);
+    if (interval > elapsed_days) {
+      min_ivl = Math.max(min_ivl, elapsed_days + 1);
+    }
+    min_ivl = Math.min(min_ivl, max_ivl);
+    return { min_ivl, max_ivl };
+  }
+  function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  }
+  function dateDiffInDays(last, cur) {
+    const utc1 = Date.UTC(
+      last.getUTCFullYear(),
+      last.getUTCMonth(),
+      last.getUTCDate()
+    );
+    const utc2 = Date.UTC(
+      cur.getUTCFullYear(),
+      cur.getUTCMonth(),
+      cur.getUTCDate()
+    );
+    return Math.floor(
+      (utc2 - utc1) / 864e5
+      /** 1000 * 60 * 60 * 24*/
+    );
+  }
+
+  const ConvertStepUnitToMinutes = (step) => {
+    const unit = step.slice(-1);
+    const value = parseInt(step.slice(0, -1), 10);
+    if (Number.isNaN(value) || !Number.isFinite(value) || value < 0) {
+      throw new Error(`Invalid step value: ${step}`);
+    }
+    switch (unit) {
+      case "m":
+        return value;
+      case "h":
+        return value * 60;
+      case "d":
+        return value * 1440;
+      default:
+        throw new Error(`Invalid step unit: ${step}, expected m/h/d`);
+    }
+  };
+  const BasicLearningStepsStrategy = (params, state, cur_step) => {
+    const learning_steps = state === State.Relearning || state === State.Review ? params.relearning_steps : params.learning_steps;
+    const steps_length = learning_steps.length;
+    if (steps_length === 0 || cur_step >= steps_length) return {};
+    const firstStep = learning_steps[0];
+    const toMinutes = ConvertStepUnitToMinutes;
+    const getAgainInterval = () => {
+      return toMinutes(firstStep);
+    };
+    const getHardInterval = () => {
+      if (steps_length === 1) return Math.round(toMinutes(firstStep) * 1.5);
+      const nextStep = learning_steps[1];
+      return Math.round((toMinutes(firstStep) + toMinutes(nextStep)) / 2);
+    };
+    const getStepInfo = (index) => {
+      if (index < 0 || index >= steps_length) {
+        return null;
+      } else {
+        return learning_steps[index];
+      }
+    };
+    const getGoodMinutes = (step) => {
+      return toMinutes(step);
+    };
+    const result = {};
+    const step_info = getStepInfo(Math.max(0, cur_step));
+    if (state === State.Review) {
+      result[Rating.Again] = {
+        scheduled_minutes: toMinutes(step_info),
+        next_step: 0
+      };
+      return result;
+    } else {
+      result[Rating.Again] = {
+        scheduled_minutes: getAgainInterval(),
+        next_step: 0
+      };
+      result[Rating.Hard] = {
+        scheduled_minutes: getHardInterval(),
+        next_step: cur_step
+      };
+      const next_info = getStepInfo(cur_step + 1);
+      if (next_info) {
+        const nextMin = getGoodMinutes(next_info);
+        if (nextMin) {
+          result[Rating.Good] = {
+            scheduled_minutes: Math.round(nextMin),
+            next_step: cur_step + 1
+          };
+        }
+      }
+    }
+    return result;
+  };
+
+  function DefaultInitSeedStrategy() {
+    const time = this.review_time.getTime();
+    const reps = this.current.reps;
+    const mul = this.current.difficulty * this.current.stability;
+    return `${time}_${reps}_${mul}`;
+  }
+  function GenSeedStrategyWithCardId(card_id_field) {
+    return function() {
+      var _a;
+      const card_id = (_a = Reflect.get(this.current, card_id_field)) != null ? _a : 0;
+      const reps = this.current.reps;
+      return String(card_id + reps || 0);
+    };
+  }
+
+  var StrategyMode = /* @__PURE__ */ ((StrategyMode2) => {
+    StrategyMode2["SCHEDULER"] = "Scheduler";
+    StrategyMode2["LEARNING_STEPS"] = "LearningSteps";
+    StrategyMode2["SEED"] = "Seed";
+    return StrategyMode2;
+  })(StrategyMode || {});
+
+  var __defProp$5 = Object.defineProperty;
+  var __defNormalProp$5 = (obj, key, value) => key in obj ? __defProp$5(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField$5 = (obj, key, value) => __defNormalProp$5(obj, typeof key !== "symbol" ? key + "" : key, value);
+  class AbstractScheduler {
+    // init
+    constructor(card, now, algorithm, strategies) {
+      __publicField$5(this, "last");
+      __publicField$5(this, "current");
+      __publicField$5(this, "review_time");
+      __publicField$5(this, "next", /* @__PURE__ */ new Map());
+      __publicField$5(this, "algorithm");
+      __publicField$5(this, "strategies");
+      __publicField$5(this, "elapsed_days", 0);
+      this.algorithm = algorithm;
+      this.last = TypeConvert.card(card);
+      this.current = TypeConvert.card(card);
+      this.review_time = TypeConvert.time(now);
+      this.strategies = strategies;
+      this.init();
+    }
+    checkGrade(grade) {
+      if (!Number.isFinite(grade) || grade < 0 || grade > 4) {
+        throw new Error(`Invalid grade "${grade}",expected 1-4`);
+      }
+    }
+    init() {
+      const { state, last_review } = this.current;
+      let interval = 0;
+      if (state !== State.New && last_review) {
+        interval = dateDiffInDays(last_review, this.review_time);
+      }
+      this.current.last_review = this.review_time;
+      this.elapsed_days = interval;
+      this.current.elapsed_days = interval;
+      this.current.reps += 1;
+      let seed_strategy = DefaultInitSeedStrategy;
+      if (this.strategies) {
+        const custom_strategy = this.strategies.get(StrategyMode.SEED);
+        if (custom_strategy) {
+          seed_strategy = custom_strategy;
+        }
+      }
+      this.algorithm.seed = seed_strategy.call(this);
+    }
+    preview() {
+      return {
+        [Rating.Again]: this.review(Rating.Again),
+        [Rating.Hard]: this.review(Rating.Hard),
+        [Rating.Good]: this.review(Rating.Good),
+        [Rating.Easy]: this.review(Rating.Easy),
+        [Symbol.iterator]: this.previewIterator.bind(this)
+      };
+    }
+    *previewIterator() {
+      for (const grade of Grades) {
+        yield this.review(grade);
+      }
+    }
+    review(grade) {
+      const { state } = this.last;
+      let item;
+      this.checkGrade(grade);
+      switch (state) {
+        case State.New:
+          item = this.newState(grade);
+          break;
+        case State.Learning:
+        case State.Relearning:
+          item = this.learningState(grade);
+          break;
+        case State.Review:
+          item = this.reviewState(grade);
+          break;
+      }
+      return item;
+    }
+    buildLog(rating) {
+      const { last_review, due, elapsed_days } = this.last;
+      return {
+        rating,
+        state: this.current.state,
+        due: last_review || due,
+        stability: this.current.stability,
+        difficulty: this.current.difficulty,
+        elapsed_days: this.elapsed_days,
+        last_elapsed_days: elapsed_days,
+        scheduled_days: this.current.scheduled_days,
+        learning_steps: this.current.learning_steps,
+        review: this.review_time
+      };
+    }
+  }
+
+  var __defProp$4 = Object.defineProperty;
+  var __defNormalProp$4 = (obj, key, value) => key in obj ? __defProp$4(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField$4 = (obj, key, value) => __defNormalProp$4(obj, typeof key !== "symbol" ? key + "" : key, value);
+  class Alea {
+    constructor(seed) {
+      __publicField$4(this, "c");
+      __publicField$4(this, "s0");
+      __publicField$4(this, "s1");
+      __publicField$4(this, "s2");
+      const mash = Mash();
+      this.c = 1;
+      this.s0 = mash(" ");
+      this.s1 = mash(" ");
+      this.s2 = mash(" ");
+      if (seed == null) seed = Date.now();
+      this.s0 -= mash(seed);
+      if (this.s0 < 0) this.s0 += 1;
+      this.s1 -= mash(seed);
+      if (this.s1 < 0) this.s1 += 1;
+      this.s2 -= mash(seed);
+      if (this.s2 < 0) this.s2 += 1;
+    }
+    next() {
+      const t = 2091639 * this.s0 + this.c * 23283064365386963e-26;
+      this.s0 = this.s1;
+      this.s1 = this.s2;
+      this.c = t | 0;
+      this.s2 = t - this.c;
+      return this.s2;
+    }
+    set state(state) {
+      this.c = state.c;
+      this.s0 = state.s0;
+      this.s1 = state.s1;
+      this.s2 = state.s2;
+    }
+    get state() {
+      return {
+        c: this.c,
+        s0: this.s0,
+        s1: this.s1,
+        s2: this.s2
+      };
+    }
+  }
+  function Mash() {
+    let n = 4022871197;
+    return function mash(data) {
+      data = String(data);
+      for (let i = 0; i < data.length; i++) {
+        n += data.charCodeAt(i);
+        let h = 0.02519603282416938 * n;
+        n = h >>> 0;
+        h -= n;
+        h *= n;
+        n = h >>> 0;
+        h -= n;
+        n += h * 4294967296;
+      }
+      return (n >>> 0) * 23283064365386963e-26;
+    };
+  }
+  function alea(seed) {
+    const xg = new Alea(seed);
+    const prng = () => xg.next();
+    prng.int32 = () => xg.next() * 4294967296 | 0;
+    prng.double = () => prng() + (prng() * 2097152 | 0) * 11102230246251565e-32;
+    prng.state = () => xg.state;
+    prng.importState = (state) => {
+      xg.state = state;
+      return prng;
+    };
+    return prng;
+  }
+
+  const version="5.2.3";
+
+  const default_request_retention = 0.9;
+  const default_maximum_interval = 36500;
+  const default_enable_fuzz = false;
+  const default_enable_short_term = true;
+  const default_learning_steps = Object.freeze([
+    "1m",
+    "10m"
+  ]);
+  const default_relearning_steps = Object.freeze([
+    "10m"
+  ]);
+  const FSRSVersion = `v${version} using FSRS-6.0`;
+  const S_MIN = 1e-3;
+  const S_MAX = 36500;
+  const INIT_S_MAX = 100;
+  const FSRS5_DEFAULT_DECAY = 0.5;
+  const FSRS6_DEFAULT_DECAY = 0.1542;
+  const default_w = Object.freeze([
+    0.212,
+    1.2931,
+    2.3065,
+    8.2956,
+    6.4133,
+    0.8334,
+    3.0194,
+    1e-3,
+    1.8722,
+    0.1666,
+    0.796,
+    1.4835,
+    0.0614,
+    0.2629,
+    1.6483,
+    0.6014,
+    1.8729,
+    0.5425,
+    0.0912,
+    0.0658,
+    FSRS6_DEFAULT_DECAY
+  ]);
+  const W17_W18_Ceiling = 2;
+  const CLAMP_PARAMETERS = (w17_w18_ceiling, enable_short_term = default_enable_short_term) => [
+    [S_MIN, INIT_S_MAX],
+    [S_MIN, INIT_S_MAX],
+    [S_MIN, INIT_S_MAX],
+    [S_MIN, INIT_S_MAX],
+    [1, 10],
+    [1e-3, 4],
+    [1e-3, 4],
+    [1e-3, 0.75],
+    [0, 4.5],
+    [0, 0.8],
+    [1e-3, 3.5],
+    [1e-3, 5],
+    [1e-3, 0.25],
+    [1e-3, 0.9],
+    [0, 4],
+    [0, 1],
+    [1, 6],
+    [0, w17_w18_ceiling],
+    [0, w17_w18_ceiling],
+    [
+      enable_short_term ? 0.01 : 0,
+      0.8
+    ],
+    [0.1, 0.8]
+  ];
+
+  const clipParameters = (parameters, numRelearningSteps, enableShortTerm = default_enable_short_term) => {
+    let w17_w18_ceiling = W17_W18_Ceiling;
+    if (Math.max(0, numRelearningSteps) > 1) {
+      const value = -(Math.log(parameters[11]) + Math.log(Math.pow(2, parameters[13]) - 1) + parameters[14] * 0.3) / numRelearningSteps;
+      w17_w18_ceiling = clamp(+value.toFixed(8), 0.01, 2);
+    }
+    const clip = CLAMP_PARAMETERS(w17_w18_ceiling, enableShortTerm).slice(
+      0,
+      parameters.length
+    );
+    return clip.map(
+      ([min, max], index) => clamp(parameters[index] || 0, min, max)
+    );
+  };
+  const checkParameters = (parameters) => {
+    const invalid = parameters.find(
+      (param) => !Number.isFinite(param) && !Number.isNaN(param)
+    );
+    if (invalid !== void 0) {
+      throw Error(`Non-finite or NaN value in parameters ${parameters}`);
+    } else if (![17, 19, 21].includes(parameters.length)) {
+      throw Error(
+        `Invalid parameter length: ${parameters.length}. Must be 17, 19 or 21 for FSRSv4, 5 and 6 respectively.`
+      );
+    }
+    return parameters;
+  };
+  const migrateParameters = (parameters, numRelearningSteps = 0, enableShortTerm = default_enable_short_term) => {
+    if (parameters === void 0) {
+      return [...default_w];
+    }
+    switch (parameters.length) {
+      case 21:
+        return clipParameters(
+          Array.from(parameters),
+          numRelearningSteps,
+          enableShortTerm
+        );
+      case 19:
+        console.debug("[FSRS-6]auto fill w from 19 to 21 length");
+        return clipParameters(
+          Array.from(parameters),
+          numRelearningSteps,
+          enableShortTerm
+        ).concat([0, FSRS5_DEFAULT_DECAY]);
+      case 17: {
+        const w = clipParameters(
+          Array.from(parameters),
+          numRelearningSteps,
+          enableShortTerm
+        );
+        w[4] = +(w[5] * 2 + w[4]).toFixed(8);
+        w[5] = +(Math.log(w[5] * 3 + 1) / 3).toFixed(8);
+        w[6] = +(w[6] + 0.5).toFixed(8);
+        console.debug("[FSRS-6]auto fill w from 17 to 21 length");
+        return w.concat([0, 0, 0, FSRS5_DEFAULT_DECAY]);
+      }
+      default:
+        console.warn("[FSRS]Invalid parameters length, using default parameters");
+        return [...default_w];
+    }
+  };
+  const generatorParameters = (props) => {
+    var _a, _b;
+    const learning_steps = Array.isArray(props == null ? void 0 : props.learning_steps) ? props.learning_steps : default_learning_steps;
+    const relearning_steps = Array.isArray(props == null ? void 0 : props.relearning_steps) ? props.relearning_steps : default_relearning_steps;
+    const enable_short_term = (_a = props == null ? void 0 : props.enable_short_term) != null ? _a : default_enable_short_term;
+    const w = migrateParameters(
+      props == null ? void 0 : props.w,
+      relearning_steps.length,
+      enable_short_term
+    );
+    return {
+      request_retention: (props == null ? void 0 : props.request_retention) || default_request_retention,
+      maximum_interval: (props == null ? void 0 : props.maximum_interval) || default_maximum_interval,
+      w,
+      enable_fuzz: (_b = props == null ? void 0 : props.enable_fuzz) != null ? _b : default_enable_fuzz,
+      enable_short_term,
+      learning_steps,
+      relearning_steps
+    };
+  };
+  function createEmptyCard(now, afterHandler) {
+    const emptyCard = {
+      due: now ? TypeConvert.time(now) : /* @__PURE__ */ new Date(),
+      stability: 0,
+      difficulty: 0,
+      elapsed_days: 0,
+      scheduled_days: 0,
+      reps: 0,
+      lapses: 0,
+      learning_steps: 0,
+      state: State.New,
+      last_review: void 0
+    };
+    if (afterHandler && typeof afterHandler === "function") {
+      return afterHandler(emptyCard);
+    } else {
+      return emptyCard;
+    }
+  }
+
+  var __defProp$3 = Object.defineProperty;
+  var __defNormalProp$3 = (obj, key, value) => key in obj ? __defProp$3(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField$3 = (obj, key, value) => __defNormalProp$3(obj, typeof key !== "symbol" ? key + "" : key, value);
+  const computeDecayFactor = (decayOrParams) => {
+    const decay = typeof decayOrParams === "number" ? -decayOrParams : -decayOrParams[20];
+    const factor = Math.exp(Math.pow(decay, -1) * Math.log(0.9)) - 1;
+    return { decay, factor: +factor.toFixed(8) };
+  };
+  function forgetting_curve(decayOrParams, elapsed_days, stability) {
+    const { decay, factor } = computeDecayFactor(decayOrParams);
+    return +Math.pow(1 + factor * elapsed_days / stability, decay).toFixed(8);
+  }
+  class FSRSAlgorithm {
+    constructor(params) {
+      __publicField$3(this, "param");
+      __publicField$3(this, "intervalModifier");
+      __publicField$3(this, "_seed");
+      /**
+       * The formula used is :
+       * $$R(t,S) = (1 + \text{FACTOR} \times \frac{t}{9 \cdot S})^{\text{DECAY}}$$
+       * @param {number} elapsed_days t days since the last review
+       * @param {number} stability Stability (interval when R=90%)
+       * @return {number} r Retrievability (probability of recall)
+       */
+      __publicField$3(this, "forgetting_curve");
+      this.param = new Proxy(
+        generatorParameters(params),
+        this.params_handler_proxy()
+      );
+      this.intervalModifier = this.calculate_interval_modifier(
+        this.param.request_retention
+      );
+      this.forgetting_curve = forgetting_curve.bind(this, this.param.w);
+    }
+    get interval_modifier() {
+      return this.intervalModifier;
+    }
+    set seed(seed) {
+      this._seed = seed;
+    }
+    /**
+     * @see https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm#fsrs-5
+     *
+     * The formula used is: $$I(r,s) = (r^{\frac{1}{DECAY}} - 1) / FACTOR \times s$$
+     * @param request_retention 0<request_retention<=1,Requested retention rate
+     * @throws {Error} Requested retention rate should be in the range (0,1]
+     */
+    calculate_interval_modifier(request_retention) {
+      if (request_retention <= 0 || request_retention > 1) {
+        throw new Error("Requested retention rate should be in the range (0,1]");
+      }
+      const { decay, factor } = computeDecayFactor(this.param.w);
+      return +((Math.pow(request_retention, 1 / decay) - 1) / factor).toFixed(8);
+    }
+    /**
+     * Get the parameters of the algorithm.
+     */
+    get parameters() {
+      return this.param;
+    }
+    /**
+     * Set the parameters of the algorithm.
+     * @param params Partial<FSRSParameters>
+     */
+    set parameters(params) {
+      this.update_parameters(params);
+    }
+    params_handler_proxy() {
+      const _this = this;
+      return {
+        set: function(target, prop, value) {
+          if (prop === "request_retention" && Number.isFinite(value)) {
+            _this.intervalModifier = _this.calculate_interval_modifier(
+              Number(value)
+            );
+          } else if (prop === "w") {
+            value = migrateParameters(
+              value,
+              target.relearning_steps.length,
+              target.enable_short_term
+            );
+            _this.forgetting_curve = forgetting_curve.bind(this, value);
+            _this.intervalModifier = _this.calculate_interval_modifier(
+              Number(target.request_retention)
+            );
+          }
+          Reflect.set(target, prop, value);
+          return true;
+        }
+      };
+    }
+    update_parameters(params) {
+      const _params = generatorParameters(params);
+      for (const key in _params) {
+        const paramKey = key;
+        this.param[paramKey] = _params[paramKey];
+      }
+    }
+    /**
+       * The formula used is :
+       * $$ S_0(G) = w_{G-1}$$
+       * $$S_0 = \max \lbrace S_0,0.1\rbrace $$
+
+       * @param g Grade (rating at Anki) [1.again,2.hard,3.good,4.easy]
+       * @return Stability (interval when R=90%)
+       */
+    init_stability(g) {
+      return Math.max(this.param.w[g - 1], 0.1);
+    }
+    /**
+     * The formula used is :
+     * $$D_0(G) = w_4 - e^{(G-1) \cdot w_5} + 1 $$
+     * $$D_0 = \min \lbrace \max \lbrace D_0(G),1 \rbrace,10 \rbrace$$
+     * where the $$D_0(1)=w_4$$ when the first rating is good.
+     *
+     * @param {Grade} g Grade (rating at Anki) [1.again,2.hard,3.good,4.easy]
+     * @return {number} Difficulty $$D \in [1,10]$$
+     */
+    init_difficulty(g) {
+      const d = this.param.w[4] - Math.exp((g - 1) * this.param.w[5]) + 1;
+      return +d.toFixed(8);
+    }
+    /**
+     * If fuzzing is disabled or ivl is less than 2.5, it returns the original interval.
+     * @param {number} ivl - The interval to be fuzzed.
+     * @param {number} elapsed_days t days since the last review
+     * @return {number} - The fuzzed interval.
+     **/
+    apply_fuzz(ivl, elapsed_days) {
+      if (!this.param.enable_fuzz || ivl < 2.5) return Math.round(ivl);
+      const generator = alea(this._seed);
+      const fuzz_factor = generator();
+      const { min_ivl, max_ivl } = get_fuzz_range(
+        ivl,
+        elapsed_days,
+        this.param.maximum_interval
+      );
+      return Math.floor(fuzz_factor * (max_ivl - min_ivl + 1) + min_ivl);
+    }
+    /**
+     *   @see The formula used is : {@link FSRSAlgorithm.calculate_interval_modifier}
+     *   @param {number} s - Stability (interval when R=90%)
+     *   @param {number} elapsed_days t days since the last review
+     */
+    next_interval(s, elapsed_days) {
+      const newInterval = Math.min(
+        Math.max(1, Math.round(s * this.intervalModifier)),
+        this.param.maximum_interval
+      );
+      return this.apply_fuzz(newInterval, elapsed_days);
+    }
+    /**
+     * @see https://github.com/open-spaced-repetition/fsrs4anki/issues/697
+     */
+    linear_damping(delta_d, old_d) {
+      return +(delta_d * (10 - old_d) / 9).toFixed(8);
+    }
+    /**
+     * The formula used is :
+     * $$\text{delta}_d = -w_6 \cdot (g - 3)$$
+     * $$\text{next}_d = D + \text{linear damping}(\text{delta}_d , D)$$
+     * $$D^\prime(D,R) = w_7 \cdot D_0(4) +(1 - w_7) \cdot \text{next}_d$$
+     * @param {number} d Difficulty $$D \in [1,10]$$
+     * @param {Grade} g Grade (rating at Anki) [1.again,2.hard,3.good,4.easy]
+     * @return {number} $$\text{next}_D$$
+     */
+    next_difficulty(d, g) {
+      const delta_d = -this.param.w[6] * (g - 3);
+      const next_d = d + this.linear_damping(delta_d, d);
+      return clamp(
+        this.mean_reversion(this.init_difficulty(Rating.Easy), next_d),
+        1,
+        10
+      );
+    }
+    /**
+     * The formula used is :
+     * $$w_7 \cdot \text{init} +(1 - w_7) \cdot \text{current}$$
+     * @param {number} init $$w_2 : D_0(3) = w_2 + (R-2) \cdot w_3= w_2$$
+     * @param {number} current $$D - w_6 \cdot (R - 2)$$
+     * @return {number} difficulty
+     */
+    mean_reversion(init, current) {
+      return +(this.param.w[7] * init + (1 - this.param.w[7]) * current).toFixed(
+        8
+      );
+    }
+    /**
+     * The formula used is :
+     * $$S^\prime_r(D,S,R,G) = S\cdot(e^{w_8}\cdot (11-D)\cdot S^{-w_9}\cdot(e^{w_{10}\cdot(1-R)}-1)\cdot w_{15}(\text{if} G=2) \cdot w_{16}(\text{if} G=4)+1)$$
+     * @param {number} d Difficulty D \in [1,10]
+     * @param {number} s Stability (interval when R=90%)
+     * @param {number} r Retrievability (probability of recall)
+     * @param {Grade} g Grade (Rating[0.again,1.hard,2.good,3.easy])
+     * @return {number} S^\prime_r new stability after recall
+     */
+    next_recall_stability(d, s, r, g) {
+      const hard_penalty = Rating.Hard === g ? this.param.w[15] : 1;
+      const easy_bound = Rating.Easy === g ? this.param.w[16] : 1;
+      return +clamp(
+        s * (1 + Math.exp(this.param.w[8]) * (11 - d) * Math.pow(s, -this.param.w[9]) * (Math.exp((1 - r) * this.param.w[10]) - 1) * hard_penalty * easy_bound),
+        S_MIN,
+        36500
+      ).toFixed(8);
+    }
+    /**
+     * The formula used is :
+     * $$S^\prime_f(D,S,R) = w_{11}\cdot D^{-w_{12}}\cdot ((S+1)^{w_{13}}-1) \cdot e^{w_{14}\cdot(1-R)}$$
+     * enable_short_term = true : $$S^\prime_f \in \min \lbrace \max \lbrace S^\prime_f,0.01\rbrace, \frac{S}{e^{w_{17} \cdot w_{18}}} \rbrace$$
+     * enable_short_term = false : $$S^\prime_f \in \min \lbrace \max \lbrace S^\prime_f,0.01\rbrace, S \rbrace$$
+     * @param {number} d Difficulty D \in [1,10]
+     * @param {number} s Stability (interval when R=90%)
+     * @param {number} r Retrievability (probability of recall)
+     * @return {number} S^\prime_f new stability after forgetting
+     */
+    next_forget_stability(d, s, r) {
+      return +clamp(
+        this.param.w[11] * Math.pow(d, -this.param.w[12]) * (Math.pow(s + 1, this.param.w[13]) - 1) * Math.exp((1 - r) * this.param.w[14]),
+        S_MIN,
+        36500
+      ).toFixed(8);
+    }
+    /**
+     * The formula used is :
+     * $$S^\prime_s(S,G) = S \cdot e^{w_{17} \cdot (G-3+w_{18})}$$
+     * @param {number} s Stability (interval when R=90%)
+     * @param {Grade} g Grade (Rating[0.again,1.hard,2.good,3.easy])
+     */
+    next_short_term_stability(s, g) {
+      const sinc = Math.pow(s, -this.param.w[19]) * Math.exp(this.param.w[17] * (g - 3 + this.param.w[18]));
+      const maskedSinc = g >= 3 ? Math.max(sinc, 1) : sinc;
+      return +clamp(s * maskedSinc, S_MIN, 36500).toFixed(8);
+    }
+    /**
+     * Calculates the next state of memory based on the current state, time elapsed, and grade.
+     *
+     * @param memory_state - The current state of memory, which can be null.
+     * @param t - The time elapsed since the last review.
+     * @param {Rating} g Grade (Rating[0.Manual,1.Again,2.Hard,3.Good,4.Easy])
+     * @returns The next state of memory with updated difficulty and stability.
+     */
+    next_state(memory_state, t, g) {
+      const { difficulty: d, stability: s } = memory_state != null ? memory_state : {
+        difficulty: 0,
+        stability: 0
+      };
+      if (t < 0) {
+        throw new Error(`Invalid delta_t "${t}"`);
+      }
+      if (g < 0 || g > 4) {
+        throw new Error(`Invalid grade "${g}"`);
+      }
+      if (d === 0 && s === 0) {
+        return {
+          difficulty: clamp(this.init_difficulty(g), 1, 10),
+          stability: this.init_stability(g)
+        };
+      }
+      if (g === 0) {
+        return {
+          difficulty: d,
+          stability: s
+        };
+      }
+      if (d < 1 || s < S_MIN) {
+        throw new Error(
+          `Invalid memory state { difficulty: ${d}, stability: ${s} }`
+        );
+      }
+      const r = this.forgetting_curve(t, s);
+      const s_after_success = this.next_recall_stability(d, s, r, g);
+      const s_after_fail = this.next_forget_stability(d, s, r);
+      const s_after_short_term = this.next_short_term_stability(s, g);
+      let new_s = s_after_success;
+      if (g === 1) {
+        let [w_17, w_18] = [0, 0];
+        if (this.param.enable_short_term) {
+          w_17 = this.param.w[17];
+          w_18 = this.param.w[18];
+        }
+        const next_s_min = s / Math.exp(w_17 * w_18);
+        new_s = clamp(+next_s_min.toFixed(8), S_MIN, s_after_fail);
+      }
+      if (t === 0 && this.param.enable_short_term) {
+        new_s = s_after_short_term;
+      }
+      const new_d = this.next_difficulty(d, g);
+      return { difficulty: new_d, stability: new_s };
+    }
+  }
+
+  var __defProp$2 = Object.defineProperty;
+  var __defNormalProp$2 = (obj, key, value) => key in obj ? __defProp$2(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField$2 = (obj, key, value) => __defNormalProp$2(obj, key + "" , value);
+  class BasicScheduler extends AbstractScheduler {
+    constructor(card, now, algorithm, strategies) {
+      super(card, now, algorithm, strategies);
+      __publicField$2(this, "learningStepsStrategy");
+      let learningStepStrategy = BasicLearningStepsStrategy;
+      if (this.strategies) {
+        const custom_strategy = this.strategies.get(StrategyMode.LEARNING_STEPS);
+        if (custom_strategy) {
+          learningStepStrategy = custom_strategy;
+        }
+      }
+      this.learningStepsStrategy = learningStepStrategy;
+    }
+    getLearningInfo(card, grade) {
+      var _a, _b, _c, _d;
+      const parameters = this.algorithm.parameters;
+      card.learning_steps = card.learning_steps || 0;
+      const steps_strategy = this.learningStepsStrategy(
+        parameters,
+        card.state,
+        // In the original learning steps setup (Again = 5m, Hard = 10m, Good = FSRS),
+        // not adding 1 can cause slight variations in the memory state’s ds.
+        this.current.state === State.Learning && grade !== Rating.Again && grade !== Rating.Hard ? card.learning_steps + 1 : card.learning_steps
+      );
+      const scheduled_minutes = Math.max(
+        0,
+        (_b = (_a = steps_strategy[grade]) == null ? void 0 : _a.scheduled_minutes) != null ? _b : 0
+      );
+      const next_steps = Math.max(0, (_d = (_c = steps_strategy[grade]) == null ? void 0 : _c.next_step) != null ? _d : 0);
+      return {
+        scheduled_minutes,
+        next_steps
+      };
+    }
+    /**
+     * @description This function applies the learning steps based on the current card's state and grade.
+     */
+    applyLearningSteps(nextCard, grade, to_state) {
+      const { scheduled_minutes, next_steps } = this.getLearningInfo(
+        this.current,
+        grade
+      );
+      if (scheduled_minutes > 0 && scheduled_minutes < 1440) {
+        nextCard.learning_steps = next_steps;
+        nextCard.scheduled_days = 0;
+        nextCard.state = to_state;
+        nextCard.due = date_scheduler(
+          this.review_time,
+          Math.round(scheduled_minutes),
+          false
+          /** true:days false: minute */
+        );
+      } else {
+        nextCard.state = State.Review;
+        if (scheduled_minutes >= 1440) {
+          nextCard.learning_steps = next_steps;
+          nextCard.due = date_scheduler(
+            this.review_time,
+            Math.round(scheduled_minutes),
+            false
+            /** true:days false: minute */
+          );
+          nextCard.scheduled_days = Math.floor(scheduled_minutes / 1440);
+        } else {
+          nextCard.learning_steps = 0;
+          const interval = this.algorithm.next_interval(
+            nextCard.stability,
+            this.elapsed_days
+          );
+          nextCard.scheduled_days = interval;
+          nextCard.due = date_scheduler(this.review_time, interval, true);
+        }
+      }
+    }
+    newState(grade) {
+      const exist = this.next.get(grade);
+      if (exist) {
+        return exist;
+      }
+      const next = TypeConvert.card(this.current);
+      next.difficulty = clamp(this.algorithm.init_difficulty(grade), 1, 10);
+      next.stability = this.algorithm.init_stability(grade);
+      this.applyLearningSteps(next, grade, State.Learning);
+      const item = {
+        card: next,
+        log: this.buildLog(grade)
+      };
+      this.next.set(grade, item);
+      return item;
+    }
+    learningState(grade) {
+      const exist = this.next.get(grade);
+      if (exist) {
+        return exist;
+      }
+      const { state, difficulty, stability } = this.last;
+      const next = TypeConvert.card(this.current);
+      next.difficulty = this.algorithm.next_difficulty(difficulty, grade);
+      next.stability = this.algorithm.next_short_term_stability(stability, grade);
+      this.applyLearningSteps(
+        next,
+        grade,
+        state
+        /** Learning or Relearning */
+      );
+      const item = {
+        card: next,
+        log: this.buildLog(grade)
+      };
+      this.next.set(grade, item);
+      return item;
+    }
+    reviewState(grade) {
+      const exist = this.next.get(grade);
+      if (exist) {
+        return exist;
+      }
+      const interval = this.elapsed_days;
+      const { difficulty, stability } = this.last;
+      const retrievability = this.algorithm.forgetting_curve(interval, stability);
+      const next_again = TypeConvert.card(this.current);
+      const next_hard = TypeConvert.card(this.current);
+      const next_good = TypeConvert.card(this.current);
+      const next_easy = TypeConvert.card(this.current);
+      this.next_ds(
+        next_again,
+        next_hard,
+        next_good,
+        next_easy,
+        difficulty,
+        stability,
+        retrievability
+      );
+      this.next_interval(next_hard, next_good, next_easy, interval);
+      this.next_state(next_hard, next_good, next_easy);
+      this.applyLearningSteps(next_again, Rating.Again, State.Relearning);
+      next_again.lapses += 1;
+      const item_again = {
+        card: next_again,
+        log: this.buildLog(Rating.Again)
+      };
+      const item_hard = {
+        card: next_hard,
+        log: super.buildLog(Rating.Hard)
+      };
+      const item_good = {
+        card: next_good,
+        log: super.buildLog(Rating.Good)
+      };
+      const item_easy = {
+        card: next_easy,
+        log: super.buildLog(Rating.Easy)
+      };
+      this.next.set(Rating.Again, item_again);
+      this.next.set(Rating.Hard, item_hard);
+      this.next.set(Rating.Good, item_good);
+      this.next.set(Rating.Easy, item_easy);
+      return this.next.get(grade);
+    }
+    /**
+     * Review next_ds
+     */
+    next_ds(next_again, next_hard, next_good, next_easy, difficulty, stability, retrievability) {
+      next_again.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Again
+      );
+      const nextSMin = stability / Math.exp(
+        this.algorithm.parameters.w[17] * this.algorithm.parameters.w[18]
+      );
+      const s_after_fail = this.algorithm.next_forget_stability(
+        difficulty,
+        stability,
+        retrievability
+      );
+      next_again.stability = clamp(+nextSMin.toFixed(8), S_MIN, s_after_fail);
+      next_hard.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Hard
+      );
+      next_hard.stability = this.algorithm.next_recall_stability(
+        difficulty,
+        stability,
+        retrievability,
+        Rating.Hard
+      );
+      next_good.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Good
+      );
+      next_good.stability = this.algorithm.next_recall_stability(
+        difficulty,
+        stability,
+        retrievability,
+        Rating.Good
+      );
+      next_easy.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Easy
+      );
+      next_easy.stability = this.algorithm.next_recall_stability(
+        difficulty,
+        stability,
+        retrievability,
+        Rating.Easy
+      );
+    }
+    /**
+     * Review next_interval
+     */
+    next_interval(next_hard, next_good, next_easy, interval) {
+      let hard_interval, good_interval;
+      hard_interval = this.algorithm.next_interval(next_hard.stability, interval);
+      good_interval = this.algorithm.next_interval(next_good.stability, interval);
+      hard_interval = Math.min(hard_interval, good_interval);
+      good_interval = Math.max(good_interval, hard_interval + 1);
+      const easy_interval = Math.max(
+        this.algorithm.next_interval(next_easy.stability, interval),
+        good_interval + 1
+      );
+      next_hard.scheduled_days = hard_interval;
+      next_hard.due = date_scheduler(this.review_time, hard_interval, true);
+      next_good.scheduled_days = good_interval;
+      next_good.due = date_scheduler(this.review_time, good_interval, true);
+      next_easy.scheduled_days = easy_interval;
+      next_easy.due = date_scheduler(this.review_time, easy_interval, true);
+    }
+    /**
+     * Review next_state
+     */
+    next_state(next_hard, next_good, next_easy) {
+      next_hard.state = State.Review;
+      next_hard.learning_steps = 0;
+      next_good.state = State.Review;
+      next_good.learning_steps = 0;
+      next_easy.state = State.Review;
+      next_easy.learning_steps = 0;
+    }
+  }
+
+  class LongTermScheduler extends AbstractScheduler {
+    newState(grade) {
+      const exist = this.next.get(grade);
+      if (exist) {
+        return exist;
+      }
+      this.current.scheduled_days = 0;
+      this.current.elapsed_days = 0;
+      const next_again = TypeConvert.card(this.current);
+      const next_hard = TypeConvert.card(this.current);
+      const next_good = TypeConvert.card(this.current);
+      const next_easy = TypeConvert.card(this.current);
+      this.init_ds(next_again, next_hard, next_good, next_easy);
+      const first_interval = 0;
+      this.next_interval(
+        next_again,
+        next_hard,
+        next_good,
+        next_easy,
+        first_interval
+      );
+      this.next_state(next_again, next_hard, next_good, next_easy);
+      this.update_next(next_again, next_hard, next_good, next_easy);
+      return this.next.get(grade);
+    }
+    init_ds(next_again, next_hard, next_good, next_easy) {
+      next_again.difficulty = clamp(
+        this.algorithm.init_difficulty(Rating.Again),
+        1,
+        10
+      );
+      next_again.stability = this.algorithm.init_stability(Rating.Again);
+      next_hard.difficulty = clamp(
+        this.algorithm.init_difficulty(Rating.Hard),
+        1,
+        10
+      );
+      next_hard.stability = this.algorithm.init_stability(Rating.Hard);
+      next_good.difficulty = clamp(
+        this.algorithm.init_difficulty(Rating.Good),
+        1,
+        10
+      );
+      next_good.stability = this.algorithm.init_stability(Rating.Good);
+      next_easy.difficulty = clamp(
+        this.algorithm.init_difficulty(Rating.Easy),
+        1,
+        10
+      );
+      next_easy.stability = this.algorithm.init_stability(Rating.Easy);
+    }
+    /**
+     * @see https://github.com/open-spaced-repetition/ts-fsrs/issues/98#issuecomment-2241923194
+     */
+    learningState(grade) {
+      return this.reviewState(grade);
+    }
+    reviewState(grade) {
+      const exist = this.next.get(grade);
+      if (exist) {
+        return exist;
+      }
+      const interval = this.elapsed_days;
+      const { difficulty, stability } = this.last;
+      const retrievability = this.algorithm.forgetting_curve(interval, stability);
+      const next_again = TypeConvert.card(this.current);
+      const next_hard = TypeConvert.card(this.current);
+      const next_good = TypeConvert.card(this.current);
+      const next_easy = TypeConvert.card(this.current);
+      this.next_ds(
+        next_again,
+        next_hard,
+        next_good,
+        next_easy,
+        difficulty,
+        stability,
+        retrievability
+      );
+      this.next_interval(next_again, next_hard, next_good, next_easy, interval);
+      this.next_state(next_again, next_hard, next_good, next_easy);
+      next_again.lapses += 1;
+      this.update_next(next_again, next_hard, next_good, next_easy);
+      return this.next.get(grade);
+    }
+    /**
+     * Review next_ds
+     */
+    next_ds(next_again, next_hard, next_good, next_easy, difficulty, stability, retrievability) {
+      next_again.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Again
+      );
+      const s_after_fail = this.algorithm.next_forget_stability(
+        difficulty,
+        stability,
+        retrievability
+      );
+      next_again.stability = clamp(stability, S_MIN, s_after_fail);
+      next_hard.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Hard
+      );
+      next_hard.stability = this.algorithm.next_recall_stability(
+        difficulty,
+        stability,
+        retrievability,
+        Rating.Hard
+      );
+      next_good.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Good
+      );
+      next_good.stability = this.algorithm.next_recall_stability(
+        difficulty,
+        stability,
+        retrievability,
+        Rating.Good
+      );
+      next_easy.difficulty = this.algorithm.next_difficulty(
+        difficulty,
+        Rating.Easy
+      );
+      next_easy.stability = this.algorithm.next_recall_stability(
+        difficulty,
+        stability,
+        retrievability,
+        Rating.Easy
+      );
+    }
+    /**
+     * Review/New next_interval
+     */
+    next_interval(next_again, next_hard, next_good, next_easy, interval) {
+      let again_interval, hard_interval, good_interval, easy_interval;
+      again_interval = this.algorithm.next_interval(
+        next_again.stability,
+        interval
+      );
+      hard_interval = this.algorithm.next_interval(next_hard.stability, interval);
+      good_interval = this.algorithm.next_interval(next_good.stability, interval);
+      easy_interval = this.algorithm.next_interval(next_easy.stability, interval);
+      again_interval = Math.min(again_interval, hard_interval);
+      hard_interval = Math.max(hard_interval, again_interval + 1);
+      good_interval = Math.max(good_interval, hard_interval + 1);
+      easy_interval = Math.max(easy_interval, good_interval + 1);
+      next_again.scheduled_days = again_interval;
+      next_again.due = date_scheduler(this.review_time, again_interval, true);
+      next_hard.scheduled_days = hard_interval;
+      next_hard.due = date_scheduler(this.review_time, hard_interval, true);
+      next_good.scheduled_days = good_interval;
+      next_good.due = date_scheduler(this.review_time, good_interval, true);
+      next_easy.scheduled_days = easy_interval;
+      next_easy.due = date_scheduler(this.review_time, easy_interval, true);
+    }
+    /**
+     * Review/New next_state
+     */
+    next_state(next_again, next_hard, next_good, next_easy) {
+      next_again.state = State.Review;
+      next_again.learning_steps = 0;
+      next_hard.state = State.Review;
+      next_hard.learning_steps = 0;
+      next_good.state = State.Review;
+      next_good.learning_steps = 0;
+      next_easy.state = State.Review;
+      next_easy.learning_steps = 0;
+    }
+    update_next(next_again, next_hard, next_good, next_easy) {
+      const item_again = {
+        card: next_again,
+        log: this.buildLog(Rating.Again)
+      };
+      const item_hard = {
+        card: next_hard,
+        log: super.buildLog(Rating.Hard)
+      };
+      const item_good = {
+        card: next_good,
+        log: super.buildLog(Rating.Good)
+      };
+      const item_easy = {
+        card: next_easy,
+        log: super.buildLog(Rating.Easy)
+      };
+      this.next.set(Rating.Again, item_again);
+      this.next.set(Rating.Hard, item_hard);
+      this.next.set(Rating.Good, item_good);
+      this.next.set(Rating.Easy, item_easy);
+    }
+  }
+
+  var __defProp$1 = Object.defineProperty;
+  var __defProps$1 = Object.defineProperties;
+  var __getOwnPropDescs$1 = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols$1 = Object.getOwnPropertySymbols;
+  var __hasOwnProp$1 = Object.prototype.hasOwnProperty;
+  var __propIsEnum$1 = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp$1 = (obj, key, value) => key in obj ? __defProp$1(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues$1 = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp$1.call(b, prop))
+        __defNormalProp$1(a, prop, b[prop]);
+    if (__getOwnPropSymbols$1)
+      for (var prop of __getOwnPropSymbols$1(b)) {
+        if (__propIsEnum$1.call(b, prop))
+          __defNormalProp$1(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps$1 = (a, b) => __defProps$1(a, __getOwnPropDescs$1(b));
+  var __publicField$1 = (obj, key, value) => __defNormalProp$1(obj, key + "" , value);
+  class Reschedule {
+    /**
+     * Creates an instance of the `Reschedule` class.
+     * @param fsrs - An instance of the FSRS class used for scheduling.
+     */
+    constructor(fsrs) {
+      __publicField$1(this, "fsrs");
+      this.fsrs = fsrs;
+    }
+    /**
+     * Replays a review for a card and determines the next review date based on the given rating.
+     * @param card - The card being reviewed.
+     * @param reviewed - The date the card was reviewed.
+     * @param rating - The grade given to the card during the review.
+     * @returns A `RecordLogItem` containing the updated card and review log.
+     */
+    replay(card, reviewed, rating) {
+      return this.fsrs.next(card, reviewed, rating);
+    }
+    /**
+     * Processes a manual review for a card, allowing for custom state, stability, difficulty, and due date.
+     * @param card - The card being reviewed.
+     * @param state - The state of the card after the review.
+     * @param reviewed - The date the card was reviewed.
+     * @param elapsed_days - The number of days since the last review.
+     * @param stability - (Optional) The stability of the card.
+     * @param difficulty - (Optional) The difficulty of the card.
+     * @param due - (Optional) The due date for the next review.
+     * @returns A `RecordLogItem` containing the updated card and review log.
+     * @throws Will throw an error if the state or due date is not provided when required.
+     */
+    handleManualRating(card, state, reviewed, elapsed_days, stability, difficulty, due) {
+      if (typeof state === "undefined") {
+        throw new Error("reschedule: state is required for manual rating");
+      }
+      let log;
+      let next_card;
+      if (state === State.New) {
+        log = {
+          rating: Rating.Manual,
+          state,
+          due: due != null ? due : reviewed,
+          stability: card.stability,
+          difficulty: card.difficulty,
+          elapsed_days,
+          last_elapsed_days: card.elapsed_days,
+          scheduled_days: card.scheduled_days,
+          learning_steps: card.learning_steps,
+          review: reviewed
+        };
+        next_card = createEmptyCard(reviewed);
+        next_card.last_review = reviewed;
+      } else {
+        if (typeof due === "undefined") {
+          throw new Error("reschedule: due is required for manual rating");
+        }
+        const scheduled_days = date_diff(due, reviewed, "days");
+        log = {
+          rating: Rating.Manual,
+          state: card.state,
+          due: card.last_review || card.due,
+          stability: card.stability,
+          difficulty: card.difficulty,
+          elapsed_days,
+          last_elapsed_days: card.elapsed_days,
+          scheduled_days: card.scheduled_days,
+          learning_steps: card.learning_steps,
+          review: reviewed
+        };
+        next_card = __spreadProps$1(__spreadValues$1({}, card), {
+          state,
+          due,
+          last_review: reviewed,
+          stability: stability || card.stability,
+          difficulty: difficulty || card.difficulty,
+          elapsed_days,
+          scheduled_days,
+          reps: card.reps + 1
+        });
+      }
+      return { card: next_card, log };
+    }
+    /**
+     * Reschedules a card based on its review history.
+     *
+     * @param current_card - The card to be rescheduled.
+     * @param reviews - An array of review history objects.
+     * @returns An array of record log items representing the rescheduling process.
+     */
+    reschedule(current_card, reviews) {
+      const collections = [];
+      let cur_card = createEmptyCard(current_card.due);
+      for (const review of reviews) {
+        let item;
+        review.review = TypeConvert.time(review.review);
+        if (review.rating === Rating.Manual) {
+          let interval = 0;
+          if (cur_card.state !== State.New && cur_card.last_review) {
+            interval = date_diff(review.review, cur_card.last_review, "days");
+          }
+          item = this.handleManualRating(
+            cur_card,
+            review.state,
+            review.review,
+            interval,
+            review.stability,
+            review.difficulty,
+            review.due ? TypeConvert.time(review.due) : void 0
+          );
+        } else {
+          item = this.replay(cur_card, review.review, review.rating);
+        }
+        collections.push(item);
+        cur_card = item.card;
+      }
+      return collections;
+    }
+    calculateManualRecord(current_card, now, record_log_item, update_memory) {
+      if (!record_log_item) {
+        return null;
+      }
+      const { card: reschedule_card, log } = record_log_item;
+      const cur_card = TypeConvert.card(current_card);
+      if (cur_card.due.getTime() === reschedule_card.due.getTime()) {
+        return null;
+      }
+      cur_card.scheduled_days = date_diff(
+        reschedule_card.due,
+        cur_card.due,
+        "days"
+      );
+      return this.handleManualRating(
+        cur_card,
+        reschedule_card.state,
+        TypeConvert.time(now),
+        log.elapsed_days,
+        update_memory ? reschedule_card.stability : void 0,
+        update_memory ? reschedule_card.difficulty : void 0,
+        reschedule_card.due
+      );
+    }
+  }
+
+  var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+  class FSRS extends FSRSAlgorithm {
+    constructor(param) {
+      super(param);
+      __publicField(this, "strategyHandler", /* @__PURE__ */ new Map());
+      __publicField(this, "Scheduler");
+      const { enable_short_term } = this.parameters;
+      this.Scheduler = enable_short_term ? BasicScheduler : LongTermScheduler;
+    }
+    params_handler_proxy() {
+      const _this = this;
+      return {
+        set: function(target, prop, value) {
+          if (prop === "request_retention" && Number.isFinite(value)) {
+            _this.intervalModifier = _this.calculate_interval_modifier(
+              Number(value)
+            );
+          } else if (prop === "enable_short_term") {
+            _this.Scheduler = value === true ? BasicScheduler : LongTermScheduler;
+          } else if (prop === "w") {
+            value = migrateParameters(
+              value,
+              target.relearning_steps.length,
+              target.enable_short_term
+            );
+            _this.forgetting_curve = forgetting_curve.bind(this, value);
+            _this.intervalModifier = _this.calculate_interval_modifier(
+              Number(target.request_retention)
+            );
+          }
+          Reflect.set(target, prop, value);
+          return true;
+        }
+      };
+    }
+    useStrategy(mode, handler) {
+      this.strategyHandler.set(mode, handler);
+      return this;
+    }
+    clearStrategy(mode) {
+      if (mode) {
+        this.strategyHandler.delete(mode);
+      } else {
+        this.strategyHandler.clear();
+      }
+      return this;
+    }
+    getScheduler(card, now) {
+      const schedulerStrategy = this.strategyHandler.get(
+        StrategyMode.SCHEDULER
+      );
+      const Scheduler = schedulerStrategy || this.Scheduler;
+      const instance = new Scheduler(card, now, this, this.strategyHandler);
+      return instance;
+    }
+    /**
+     * Display the collection of cards and logs for the four scenarios after scheduling the card at the current time.
+     * @param card Card to be processed
+     * @param now Current time or scheduled time
+     * @param afterHandler Convert the result to another type. (Optional)
+     * @example
+     * ```typescript
+     * const card: Card = createEmptyCard(new Date());
+     * const f = fsrs();
+     * const recordLog = f.repeat(card, new Date());
+     * ```
+     * @example
+     * ```typescript
+     * interface RevLogUnchecked
+     *   extends Omit<ReviewLog, "due" | "review" | "state" | "rating"> {
+     *   cid: string;
+     *   due: Date | number;
+     *   state: StateType;
+     *   review: Date | number;
+     *   rating: RatingType;
+     * }
+     *
+     * interface RepeatRecordLog {
+     *   card: CardUnChecked; //see method: createEmptyCard
+     *   log: RevLogUnchecked;
+     * }
+     *
+     * function repeatAfterHandler(recordLog: RecordLog) {
+     *     const record: { [key in Grade]: RepeatRecordLog } = {} as {
+     *       [key in Grade]: RepeatRecordLog;
+     *     };
+     *     for (const grade of Grades) {
+     *       record[grade] = {
+     *         card: {
+     *           ...(recordLog[grade].card as Card & { cid: string }),
+     *           due: recordLog[grade].card.due.getTime(),
+     *           state: State[recordLog[grade].card.state] as StateType,
+     *           last_review: recordLog[grade].card.last_review
+     *             ? recordLog[grade].card.last_review!.getTime()
+     *             : null,
+     *         },
+     *         log: {
+     *           ...recordLog[grade].log,
+     *           cid: (recordLog[grade].card as Card & { cid: string }).cid,
+     *           due: recordLog[grade].log.due.getTime(),
+     *           review: recordLog[grade].log.review.getTime(),
+     *           state: State[recordLog[grade].log.state] as StateType,
+     *           rating: Rating[recordLog[grade].log.rating] as RatingType,
+     *         },
+     *       };
+     *     }
+     *     return record;
+     * }
+     * const card: Card = createEmptyCard(new Date(), cardAfterHandler); //see method:  createEmptyCard
+     * const f = fsrs();
+     * const recordLog = f.repeat(card, new Date(), repeatAfterHandler);
+     * ```
+     */
+    repeat(card, now, afterHandler) {
+      const instance = this.getScheduler(card, now);
+      const recordLog = instance.preview();
+      if (afterHandler && typeof afterHandler === "function") {
+        return afterHandler(recordLog);
+      } else {
+        return recordLog;
+      }
+    }
+    /**
+     * Display the collection of cards and logs for the card scheduled at the current time, after applying a specific grade rating.
+     * @param card Card to be processed
+     * @param now Current time or scheduled time
+     * @param grade Rating of the review (Again, Hard, Good, Easy)
+     * @param afterHandler Convert the result to another type. (Optional)
+     * @example
+     * ```typescript
+     * const card: Card = createEmptyCard(new Date());
+     * const f = fsrs();
+     * const recordLogItem = f.next(card, new Date(), Rating.Again);
+     * ```
+     * @example
+     * ```typescript
+     * interface RevLogUnchecked
+     *   extends Omit<ReviewLog, "due" | "review" | "state" | "rating"> {
+     *   cid: string;
+     *   due: Date | number;
+     *   state: StateType;
+     *   review: Date | number;
+     *   rating: RatingType;
+     * }
+     *
+     * interface NextRecordLog {
+     *   card: CardUnChecked; //see method: createEmptyCard
+     *   log: RevLogUnchecked;
+     * }
+     *
+    function nextAfterHandler(recordLogItem: RecordLogItem) {
+      const recordItem = {
+        card: {
+          ...(recordLogItem.card as Card & { cid: string }),
+          due: recordLogItem.card.due.getTime(),
+          state: State[recordLogItem.card.state] as StateType,
+          last_review: recordLogItem.card.last_review
+            ? recordLogItem.card.last_review!.getTime()
+            : null,
+        },
+        log: {
+          ...recordLogItem.log,
+          cid: (recordLogItem.card as Card & { cid: string }).cid,
+          due: recordLogItem.log.due.getTime(),
+          review: recordLogItem.log.review.getTime(),
+          state: State[recordLogItem.log.state] as StateType,
+          rating: Rating[recordLogItem.log.rating] as RatingType,
+        },
+      };
+      return recordItem
+    }
+     * const card: Card = createEmptyCard(new Date(), cardAfterHandler); //see method:  createEmptyCard
+     * const f = fsrs();
+     * const recordLogItem = f.repeat(card, new Date(), Rating.Again, nextAfterHandler);
+     * ```
+     */
+    next(card, now, grade, afterHandler) {
+      const instance = this.getScheduler(card, now);
+      const g = TypeConvert.rating(grade);
+      if (g === Rating.Manual) {
+        throw new Error("Cannot review a manual rating");
+      }
+      const recordLogItem = instance.review(g);
+      if (afterHandler && typeof afterHandler === "function") {
+        return afterHandler(recordLogItem);
+      } else {
+        return recordLogItem;
+      }
+    }
+    /**
+     * Get the retrievability of the card
+     * @param card  Card to be processed
+     * @param now  Current time or scheduled time
+     * @param format  default:true , Convert the result to another type. (Optional)
+     * @returns  The retrievability of the card,if format is true, the result is a string, otherwise it is a number
+     */
+    get_retrievability(card, now, format = true) {
+      const processedCard = TypeConvert.card(card);
+      now = now ? TypeConvert.time(now) : /* @__PURE__ */ new Date();
+      const t = processedCard.state !== State.New ? Math.max(date_diff(now, processedCard.last_review, "days"), 0) : 0;
+      const r = processedCard.state !== State.New ? this.forgetting_curve(t, +processedCard.stability.toFixed(8)) : 0;
+      return format ? `${(r * 100).toFixed(2)}%` : r;
+    }
+    /**
+     *
+     * @param card Card to be processed
+     * @param log last review log
+     * @param afterHandler Convert the result to another type. (Optional)
+     * @example
+     * ```typescript
+     * const now = new Date();
+     * const f = fsrs();
+     * const emptyCardFormAfterHandler = createEmptyCard(now);
+     * const repeatFormAfterHandler = f.repeat(emptyCardFormAfterHandler, now);
+     * const { card, log } = repeatFormAfterHandler[Rating.Hard];
+     * const rollbackFromAfterHandler = f.rollback(card, log);
+     * ```
+     *
+     * @example
+     * ```typescript
+     * const now = new Date();
+     * const f = fsrs();
+     * const emptyCardFormAfterHandler = createEmptyCard(now, cardAfterHandler);  //see method: createEmptyCard
+     * const repeatFormAfterHandler = f.repeat(emptyCardFormAfterHandler, now, repeatAfterHandler); //see method: fsrs.repeat()
+     * const { card, log } = repeatFormAfterHandler[Rating.Hard];
+     * const rollbackFromAfterHandler = f.rollback(card, log, cardAfterHandler);
+     * ```
+     */
+    rollback(card, log, afterHandler) {
+      const processedCard = TypeConvert.card(card);
+      const processedLog = TypeConvert.review_log(log);
+      if (processedLog.rating === Rating.Manual) {
+        throw new Error("Cannot rollback a manual rating");
+      }
+      let last_due;
+      let last_review;
+      let last_lapses;
+      switch (processedLog.state) {
+        case State.New:
+          last_due = processedLog.due;
+          last_review = void 0;
+          last_lapses = 0;
+          break;
+        case State.Learning:
+        case State.Relearning:
+        case State.Review:
+          last_due = processedLog.review;
+          last_review = processedLog.due;
+          last_lapses = processedCard.lapses - (processedLog.rating === Rating.Again && processedLog.state === State.Review ? 1 : 0);
+          break;
+      }
+      const prevCard = __spreadProps(__spreadValues({}, processedCard), {
+        due: last_due,
+        stability: processedLog.stability,
+        difficulty: processedLog.difficulty,
+        elapsed_days: processedLog.last_elapsed_days,
+        scheduled_days: processedLog.scheduled_days,
+        reps: Math.max(0, processedCard.reps - 1),
+        lapses: Math.max(0, last_lapses),
+        learning_steps: processedLog.learning_steps,
+        state: processedLog.state,
+        last_review
+      });
+      if (afterHandler && typeof afterHandler === "function") {
+        return afterHandler(prevCard);
+      } else {
+        return prevCard;
+      }
+    }
+    /**
+     *
+     * @param card Card to be processed
+     * @param now Current time or scheduled time
+     * @param reset_count Should the review count information(reps,lapses) be reset. (Optional)
+     * @param afterHandler Convert the result to another type. (Optional)
+     * @example
+     * ```typescript
+     * const now = new Date();
+     * const f = fsrs();
+     * const emptyCard = createEmptyCard(now);
+     * const scheduling_cards = f.repeat(emptyCard, now);
+     * const { card, log } = scheduling_cards[Rating.Hard];
+     * const forgetCard = f.forget(card, new Date(), true);
+     * ```
+     *
+     * @example
+     * ```typescript
+     * interface RepeatRecordLog {
+     *   card: CardUnChecked; //see method: createEmptyCard
+     *   log: RevLogUnchecked; //see method: fsrs.repeat()
+     * }
+     *
+     * function forgetAfterHandler(recordLogItem: RecordLogItem): RepeatRecordLog {
+     *     return {
+     *       card: {
+     *         ...(recordLogItem.card as Card & { cid: string }),
+     *         due: recordLogItem.card.due.getTime(),
+     *         state: State[recordLogItem.card.state] as StateType,
+     *         last_review: recordLogItem.card.last_review
+     *           ? recordLogItem.card.last_review!.getTime()
+     *           : null,
+     *       },
+     *       log: {
+     *         ...recordLogItem.log,
+     *         cid: (recordLogItem.card as Card & { cid: string }).cid,
+     *         due: recordLogItem.log.due.getTime(),
+     *         review: recordLogItem.log.review.getTime(),
+     *         state: State[recordLogItem.log.state] as StateType,
+     *         rating: Rating[recordLogItem.log.rating] as RatingType,
+     *       },
+     *     };
+     * }
+     * const now = new Date();
+     * const f = fsrs();
+     * const emptyCardFormAfterHandler = createEmptyCard(now, cardAfterHandler); //see method:  createEmptyCard
+     * const repeatFormAfterHandler = f.repeat(emptyCardFormAfterHandler, now, repeatAfterHandler); //see method: fsrs.repeat()
+     * const { card } = repeatFormAfterHandler[Rating.Hard];
+     * const forgetFromAfterHandler = f.forget(card, date_scheduler(now, 1, true), false, forgetAfterHandler);
+     * ```
+     */
+    forget(card, now, reset_count = false, afterHandler) {
+      const processedCard = TypeConvert.card(card);
+      now = TypeConvert.time(now);
+      const scheduled_days = processedCard.state === State.New ? 0 : date_diff(now, processedCard.due, "days");
+      const forget_log = {
+        rating: Rating.Manual,
+        state: processedCard.state,
+        due: processedCard.due,
+        stability: processedCard.stability,
+        difficulty: processedCard.difficulty,
+        elapsed_days: 0,
+        last_elapsed_days: processedCard.elapsed_days,
+        scheduled_days,
+        learning_steps: processedCard.learning_steps,
+        review: now
+      };
+      const forget_card = __spreadProps(__spreadValues({}, processedCard), {
+        due: now,
+        stability: 0,
+        difficulty: 0,
+        elapsed_days: 0,
+        scheduled_days: 0,
+        reps: reset_count ? 0 : processedCard.reps,
+        lapses: reset_count ? 0 : processedCard.lapses,
+        learning_steps: 0,
+        state: State.New,
+        last_review: processedCard.last_review
+      });
+      const recordLogItem = { card: forget_card, log: forget_log };
+      if (afterHandler && typeof afterHandler === "function") {
+        return afterHandler(recordLogItem);
+      } else {
+        return recordLogItem;
+      }
+    }
+    /**
+     * Reschedules the current card and returns the rescheduled collections and reschedule item.
+     *
+     * @template T - The type of the record log item.
+     * @param {CardInput | Card} current_card - The current card to be rescheduled.
+     * @param {Array<FSRSHistory>} reviews - The array of FSRSHistory objects representing the reviews.
+     * @param {Partial<RescheduleOptions<T>>} options - The optional reschedule options.
+     * @returns {IReschedule<T>} - The rescheduled collections and reschedule item.
+     *
+     * @example
+     * ```typescript
+     * const f = fsrs()
+     * const grades: Grade[] = [Rating.Good, Rating.Good, Rating.Good, Rating.Good]
+     * const reviews_at = [
+     *   new Date(2024, 8, 13),
+     *   new Date(2024, 8, 13),
+     *   new Date(2024, 8, 17),
+     *   new Date(2024, 8, 28),
+     * ]
+     *
+     * const reviews: FSRSHistory[] = []
+     * for (let i = 0; i < grades.length; i++) {
+     *   reviews.push({
+     *     rating: grades[i],
+     *     review: reviews_at[i],
+     *   })
+     * }
+     *
+     * const results_short = scheduler.reschedule(
+     *   createEmptyCard(),
+     *   reviews,
+     *   {
+     *     skipManual: false,
+     *   }
+     * )
+     * console.log(results_short)
+     * ```
+     */
+    reschedule(current_card, reviews = [], options = {}) {
+      const {
+        recordLogHandler,
+        reviewsOrderBy,
+        skipManual = true,
+        now = /* @__PURE__ */ new Date(),
+        update_memory_state: updateMemoryState = false
+      } = options;
+      if (reviewsOrderBy && typeof reviewsOrderBy === "function") {
+        reviews.sort(reviewsOrderBy);
+      }
+      if (skipManual) {
+        reviews = reviews.filter((review) => review.rating !== Rating.Manual);
+      }
+      const rescheduleSvc = new Reschedule(this);
+      const collections = rescheduleSvc.reschedule(
+        options.first_card || createEmptyCard(),
+        reviews
+      );
+      const len = collections.length;
+      const cur_card = TypeConvert.card(current_card);
+      const manual_item = rescheduleSvc.calculateManualRecord(
+        cur_card,
+        now,
+        len ? collections[len - 1] : void 0,
+        updateMemoryState
+      );
+      if (recordLogHandler && typeof recordLogHandler === "function") {
+        return {
+          collections: collections.map(recordLogHandler),
+          reschedule_item: manual_item ? recordLogHandler(manual_item) : null
+        };
+      }
+      return {
+        collections,
+        reschedule_item: manual_item
+      };
+    }
+  }
+  const fsrs = (params) => {
+    return new FSRS(params || {});
+  };
+
+  exports.AbstractScheduler = AbstractScheduler;
+  exports.BasicLearningStepsStrategy = BasicLearningStepsStrategy;
+  exports.CLAMP_PARAMETERS = CLAMP_PARAMETERS;
+  exports.ConvertStepUnitToMinutes = ConvertStepUnitToMinutes;
+  exports.DefaultInitSeedStrategy = DefaultInitSeedStrategy;
+  exports.FSRS = FSRS;
+  exports.FSRS5_DEFAULT_DECAY = FSRS5_DEFAULT_DECAY;
+  exports.FSRS6_DEFAULT_DECAY = FSRS6_DEFAULT_DECAY;
+  exports.FSRSAlgorithm = FSRSAlgorithm;
+  exports.FSRSVersion = FSRSVersion;
+  exports.GenSeedStrategyWithCardId = GenSeedStrategyWithCardId;
+  exports.Grades = Grades;
+  exports.INIT_S_MAX = INIT_S_MAX;
+  exports.Rating = Rating;
+  exports.S_MAX = S_MAX;
+  exports.S_MIN = S_MIN;
+  exports.State = State;
+  exports.StrategyMode = StrategyMode;
+  exports.TypeConvert = TypeConvert;
+  exports.W17_W18_Ceiling = W17_W18_Ceiling;
+  exports.checkParameters = checkParameters;
+  exports.clamp = clamp;
+  exports.clipParameters = clipParameters;
+  exports.computeDecayFactor = computeDecayFactor;
+  exports.createEmptyCard = createEmptyCard;
+  exports.dateDiffInDays = dateDiffInDays;
+  exports.date_diff = date_diff;
+  exports.date_scheduler = date_scheduler;
+  exports.default_enable_fuzz = default_enable_fuzz;
+  exports.default_enable_short_term = default_enable_short_term;
+  exports.default_learning_steps = default_learning_steps;
+  exports.default_maximum_interval = default_maximum_interval;
+  exports.default_relearning_steps = default_relearning_steps;
+  exports.default_request_retention = default_request_retention;
+  exports.default_w = default_w;
+  exports.fixDate = fixDate;
+  exports.fixRating = fixRating;
+  exports.fixState = fixState;
+  exports.forgetting_curve = forgetting_curve;
+  exports.formatDate = formatDate;
+  exports.fsrs = fsrs;
+  exports.generatorParameters = generatorParameters;
+  exports.get_fuzz_range = get_fuzz_range;
+  exports.migrateParameters = migrateParameters;
+  exports.show_diff_message = show_diff_message;
+
+}));
+
+return exports})()
+const scheduler=memoryLib.fsrs({enable_short_term:false,enable_fuzz:false,maximum_interval:30,request_retention:.90})
+const allWords=()=>db.lists.flatMap(l=>l.words)
 const due=x=>!restDay()&&x.s===3&&x.due<=day()
 function olderWords(){
  const g=dailyGroups(),assigned=new Set([...g.now,...g.last].map(wordKey))
@@ -322,19 +2426,37 @@ function olderWords(){
 }
 const pending=()=>olderWords().filter(due).sort((a,b)=>a.due.localeCompare(b.due))
 function migrate(){
+ for(const x of allWords())if(!x.mistake){
+  const old=(x.history||[]).filter(h=>h.hard)
+  if(old.length||x.hard)x.mistake={count:old.length||1,kind:'历史错词',clean:0,date:old.at(-1)?.date||''}
+ }
  for(const x of allWords())if(x.s===3){
   if(!x.due){x.due=day();x.level=0}
   x.due=reviewDate(x.due)
  }
  save()
 }
-function finish(x){
- const learned=x.s===3
- if(!learned||due(x)||x.hard){
-  x.level=x.hard||!learned?0:Math.min((x.level||0)+1,4)
-  x.due=reviewDate(day(intervals[x.level]))
+function remember(x,hard){
+ const today=day(),history=x.history??=[],last=history.at(-1)
+ if(last?.date===today)last.hard=!!(last.hard||hard)
+ else history.push({date:today,hard:!!hard})
+ const days=new Map()
+ for(const h of history){
+  if(h.date<=today&&/^\d{4}-\d{2}-\d{2}$/.test(h.date))days.set(h.date,!!(h.hard||days.get(h.date)))
  }
- x.history=[...(x.history||[]),{date:day(),hard:!!x.hard}];x.s=3;x.hard=false;x.resume=0
+ let card
+ for(const date of [...days.keys()].sort()){
+  const d=new Date(date+'T12:00:00')
+  if(!Number.isFinite(+d))continue
+  const grade=days.get(date)?memoryLib.Rating.Again:memoryLib.Rating.Good
+  card=scheduler.next(card||memoryLib.createEmptyCard(d),d,grade).card
+ }
+ const gap=days.get(today)||days.size===1?1:Math.max(1,card.scheduled_days)
+ x.due=reviewDate(day(gap))
+}
+function finish(x){
+ remember(x,x.hard||x.mistake?.date===day())
+ x.s=3;x.hard=false;x.resume=0
 }
 function runReview(){if(restDay()||(!recover('review')&&!pending().length))return plan();begin('review',pending())}
 function plan(){
@@ -343,15 +2465,15 @@ function plan(){
  const history=tasks.flatMap(({x,i})=>(x.history||[]).map(h=>({...h,w:x.w,i}))).sort((a,b)=>b.date.localeCompare(a.date))
  const older=new Set(olderWords()),g=dailyGroups()
  let last=''
- page(back('复习计划')+`<section class="panel" style="margin-top:0"><h2>${n?'间隔复习 '+n+' 个单词':'今天没有额外复习'}</h2><p class="muted">周一至周六 · 每天学习 ${g.now.length} 个，巩固 ${g.last.length} 个<br>全部词单共 ${a.length} 个词 · 已学 ${tasks.length} 个</p>
+ page(back('复习计划')+`<section class="panel" style="margin-top:0"><h2>${n?'智能复习 '+n+' 个单词':'今天没有额外复习'}</h2><p class="muted">周一至周六 · 每天学习 ${g.now.length} 个，巩固 ${g.last.length} 个<br>全部词单共 ${a.length} 个词 · 已学 ${tasks.length} 个</p>
  ${n?'<button class="btn" onclick="runReview()">开始复习</button>':''}
- <p class="note">本周和上周的任务在首页单独练习，不重复安排。其他词学完后隔 1 天复习，顺利通过后依次间隔 3、7、14、30 天，之后每 30 天巩固。错词在下个学习日再练，周日的复习顺延至周一。漏掉的词会保留。</p></section>
+ <p class="note">本周和上周的任务在首页单独练习，不重复安排。更早的词由 FSRS 根据练习记录安排，记得越牢，复习间隔越长。同一天只算一次，拼错或看过答案，下个学习日再练。周日的复习顺延至周一。漏掉的词会保留。</p></section>
  <div class="tabs section"><button class="on" id="futureBtn">下次复习</button><button id="pastBtn">练习记录</button></div>
  <div id="future">${tasks.filter(t=>older.has(t.x)).map(({x,i,j})=>{
  let label=last!==x.due?'<h3>'+x.due+(x.due<day()?' · 待补练':due(x)?' · 今天':'')+'</h3>':''
  last=x.due
  return label+`<button class="item" style="width:100%;text-align:left" onclick="db.i=${i};save();start(${j})"><span class="word">${esc(x.w)}<small>${esc(db.lists[i].name)}</small></span><span class="link">${x.resume?'继续练习':'练一练'} ›</span></button>`
- }).join('')||'<p class="panel">暂无额外的间隔复习安排。</p>'}</div>
+ }).join('')||'<p class="panel">暂无额外的智能复习安排。</p>'}</div>
  <div id="past" hidden>${history.map(h=>`<div class="item"><span class="word">${esc(h.w)}<small>${esc(db.lists[h.i].name)} · ${h.date}</small></span>${h.hard?'需巩固':'顺利完成'}</div>`).join('')||'<p class="panel">完成练习后就能看到记录。</p>'}</div>`)
  for(const id of ['past','future'])$('#'+id+'Btn').onclick=()=>{for(const t of ['past','future']){$('#'+t).hidden=t!==id;$('#'+t+'Btn').className=t===id?'on':''}}
 }
@@ -360,7 +2482,7 @@ function download(data,name){
 }
 function validate(data){
  const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)
- if(!data||!Array.isArray(data.lists)||!data.lists.length||!data.lists.every(l=>typeof l.name==='string'&&Array.isArray(l.words)&&l.words.length&&l.words.every(x=>typeof x.w==='string'&&/^[a-z]+(?:[' -][a-z]+)*$/.test(x.w)&&typeof x.z==='string'&&[0,1,2,3].includes(x.s)&&(!x.due||date(x.due))&&[0,1,2,3,4].includes(x.level??0)&&[0,1,2].includes(x.resume??0)&&(!x.history||Array.isArray(x.history)&&x.history.every(h=>date(h.date))))))throw Error()
+ if(!data||!Array.isArray(data.lists)||!data.lists.length||!data.lists.every(l=>typeof l.name==='string'&&Array.isArray(l.words)&&l.words.length&&l.words.every(x=>typeof x.w==='string'&&/^[a-z]+(?:[' -][a-z]+)*$/.test(x.w)&&typeof x.z==='string'&&(!x.mistake||(typeof x.mistake.kind==='string'&&Number.isSafeInteger(x.mistake.count)&&typeof x.mistake.date==='string'&&(!x.mistake.typed||typeof x.mistake.typed==='string')))&&[0,1,2,3].includes(x.s)&&(!x.due||date(x.due))&&[0,1,2,3,4].includes(x.level??0)&&[0,1,2].includes(x.resume??0)&&(!x.history||Array.isArray(x.history)&&x.history.every(h=>date(h.date))))))throw Error()
 }
 function backup(){
  page(parentBack('词单与备份')+`<section class="panel"><h2>把词单给孩子</h2><p class="note">导出「${esc(list().name)}」的单词和释义。将文件发到另一台设备，在那里打开本页，导入后会新增一份词单。</p><button class="btn" onclick="download({type:'words',lists:[{name:list().name,words:words().map(({w,z})=>({w,z,s:0}))}]},list().name)">导出当前词单</button></section>
@@ -423,6 +2545,192 @@ function chooseBook(i){
  db.i=i;tab=0;save();home(true)
  $('#switchBook').focus({preventScroll:true})
 }
+// Only teach a correspondence in explicitly listed examples. English spelling has exceptions.
+const soundRules=[
+ ['sh','ʃ','双唇稍微向前，轻轻送气。','ship fish sheep shop shopping wash fresh finish shy short shorter brush shirt shoe English'],
+ ['ch','tʃ','舌尖先挡住气流，再放开。','chair lunch teach teacher coach choice choose chicken child children cheese peach much beach chocolate'],
+ ['th','θ','舌尖轻触上下齿之间，送气，声带不振动。','thin three thirsty thursday breath healthy thinner mouth teeth think thank birthday bath'],
+ ['th','ð','舌尖轻放在齿间，让声带振动。','this that the they their these those mother father brother weather clothes'],
+ ['ph','f','上齿轻触下唇，吹气。','phone photo elephant dolphin alphabet'],
+ ['ng','ŋ','舌根抬起，气流从鼻腔出来。','sing song spring young swimming shopping working building morning long ring king wing bring'],
+ ['ck','k','两个字母合起来只发一个音。','duck clock pack black back rock neck chicken ticket'],
+ ['kn','n','开头的 k 不发音。','know knee knife knock knowledge'],
+ ['wr','ɹ','开头的 w 不发音。','write wrong wrap writer wrist'],
+ ['tion','ʃən','留意词尾的轻读，四个字母连在一起。','station collection attention action information vacation nation invitation education pollution'],
+ ['sion','ʒən','词尾轻读，声带振动。','vision television decision division'],
+ ['cian','ʃən','这个词尾常见于表示职业的词。','musician magician electrician'],
+ ['ee','iː','嘴角稍向两侧展开，声音拉长。','see agree green sheep feel deep sleep tree week weekend between feet meet three need teeth street bee queen'],
+ ['ea','iː','这组词里的 ea 和 see 中的 ee 发音相近。','tea eat teach teacher clean dream peach sea team easy beach season leaf meal meat speak please'],
+ ['ea','ɛ','短促地读，注意和 tea 区分。','bread head breakfast healthy breath ready weather heavy heavier sweater'],
+ ['oo','ʊ','嘴唇稍圆，发短音。','book books look good foot cook took wood football bookstore'],
+ ['oo','uː','双唇收圆，声音稍长。','moon food school cool room choose bedroom zoo soon spoon tooth afternoon boot pool'],
+ ['ai','eɪ','声音从前一个元音滑向后一个。','rain train paint rainy wait afraid mail main plain tail'],
+ ['ay','eɪ','词尾的 ay 和 rain 中的 ai 发音相近。','day play monday tuesday wednesday thursday friday saturday sunday yesterday say stay way may today'],
+ ['igh','aɪ','三个字母连起来读，不单读 gh。','night light high right lights tonight bright flight'],
+ ['ow','oʊ','读这个音时双唇逐渐收圆。','snow slow window grow yellow tomorrow snowy know show own bowl low'],
+ ['ow','aʊ','先张口，再滑向圆唇音。','cow flower clown brown how down now town'],
+ ['ou','aʊ','这组词里的 ou 和 cow 中的 ow 发音相近。','house mouse mountain mouth cloud cloudy out sound round south'],
+ ['oi','ɔɪ','圆唇起音，再滑向短元音。','coin choice oil join point voice noise'],
+ ['oy','ɔɪ','听听它和 coin 的共同音。','boy toy enjoy joy'],
+ ['oa','oʊ','字母组合连起来读。','boat coat coach goat road soap goal'],
+ ['ar','ɑɹ','注意美式英语里的卷舌音。','car star artist hard postcard park garden start farm farmer dark market party'],
+ ['or','ɔɹ','先圆唇，再卷舌。','short sport sports morning shorter horse fork north more for store order'],
+ ['ir','ɝ','元音和 r 连起来。','bird girl thirsty shirt first birthday third skirt'],
+ ['ur','ɝ','和 bird 中的 ir 对比听。','turn nurse purple hurt burn'],
+ ['er','ɚ','词尾的 er 轻轻带过。','teacher worker driver taller shorter sister brother mother father river after older younger longer bigger smaller stronger winter summer juggler flower clever farmer never'],
+ ['a_e','eɪ','中间隔一个辅音，末尾 e 不单独读。','cake ate lake take plane game name snake grape face late make same date space mistake'],
+ ['i_e','aɪ','听 i 的字母音，末尾 e 不单独读。','bike kite ride smile five like time nice white line nine polite life'],
+ ['o_e','oʊ','注意末尾不发音的 e。','home homework nose rose note bone hope rope stone'],
+ ['a','æ','嘴巴张开，舌位靠前。','cat apple bag rabbit happy sad angry black plant travel habit last traffic planet sandwich factory map hand hat fan magnet'],
+ ['i','ɪ','这个音短而放松。','sit fish thin swim milk visit finish big sister dinner cinema film gift hill in village bigger ship wind windy listen pink six'],
+ ['u','ʌ','嘴唇放松，短促发音。','sun bus up jump lunch summer funny duck sunlight subway hungry juggle juggler cup run much cut'],
+ ['e','ɛ','嘴巴稍张，短促发音。','bed bedroom pen get left went desk red ten egg fresh lesson slept clever help helpful next yesterday'],
+ ['y','i','这里的 y 在词尾轻读。','happy funny sunny rainy snowy windy healthy hungry thirsty library factory secretary grocery friendly baby city family story'],
+ ['c','s','这些词中的 c 在 e 或 i 前读轻音。','city cinema science face nice pencil price dance'],
+ ['t','t','舌尖轻触上齿龈，短促放开。','take to total teenage tall teacher taxi time tired turn'],
+ ['st','st','两个辅音紧挨着读，中间不加元音。','stop strict student star story start store street mistake'],
+ ['dr','dɹ','两个辅音连读，中间不插入元音。','draw drink driver drive dress drank dream'],
+ ['tr','tɹ','从 t 直接过渡到 r。','tree trip train travel truck try'],
+ ['pl','pl','双唇放开后，舌尖迅速接上 l。','play plane plant please plus'],
+ ['sp','sp','两个辅音连起来读。','speak space sport sports spell spoon spring'],
+ ['b','b','双唇闭合再打开，声带振动。','book blue bag big behind believe banana bed boy bus building bottle bridge bought'],
+ ['m','m','闭上双唇，让气流从鼻腔出来。','moon modern model mother musician milk museum monkey mountain morning magnet mouth'],
+ ['s','s','舌尖靠近上齿龈，轻轻送气。','sun secret secretary scientist solar straight seven six salad sing sad summer sister see sandwich season'],
+ ['g','ɡ','舌根抬起后放开，声带振动。','go get good green game girl grocery grow goal grass garden'],
+ ['k','k','舌根抬起后放开，声带不振动。','key kite kind kitchen king keep'],
+ ['f','f','上齿轻触下唇，轻轻送气。','fish food foot forget friendly front future forest father farm farmer finish factory flower film feel fresh friday'],
+ ['p','p','双唇闭合再放开，轻轻送气。','pig pen pilot police put pink park polite piano post protect prepare plane pencil'],
+ ['d','d','舌尖轻碰上齿龈，声带振动。','dog day dance dinner doctor deep door do dictionary duck delicious describe discuss discover'],
+ ['l','l','舌尖轻触上齿龈。','look left lake lion long library listen lesson lunch light'],
+ ['w','w','圆唇起音，快速过渡到后面的元音。','wet window walk water worker worried wait wash week windy warm winter wolf wear went'],
+ ['ie','iː','对比这组词和 see 的元音。','field believe piece chief'],
+ ['aw','ɔ','双唇稍圆，注意美音因地区会有差异。','saw draw law straw'],
+ ['ff','f','两个 f 只发一次音。','off office officer coffee cliff'],
+ ['v','v','上齿轻触下唇，感受声带的振动。','very village visit above river'],
+ ['ss','s','两个 s 连在一起发一个音。','class grass crossing lesson'],
+ ['n','n','舌尖顶住上齿龈，让气流从鼻腔出来。','no nervous next night nose'],
+ ['u','juː','先轻轻发出 y 的音，再接长元音。','unit universe use'],
+ ['air','ɛɹ','听一听这个组合在美式英语里的发音。','air chair hair pair'],
+ ['are','ɛɹ','对比听这几个词的结尾。','care share rare'],
+ ['au','ɔ','把两个元音字母连在一起读，美音因地区会有差异。','autumn august author'],
+ ['x','ks','这几个词里的 x 要连着发两个音。','box excited oxygen experience six'],
+ ['fl','fl','上齿轻触下唇，再把舌尖移到上齿龈。','fly flower floor'],
+ ['r','ɹ','舌头向后收，注意不要触碰上腭。','red read room rain right'],
+ ['c','k','这个 c 和 cat 开头一样。','cat crossing cook comic cost'],
+ ['o','ɑ','张口发音，注意美音因地区会有差异。','hot on top stop clock'],
+ ['tch','tʃ','三个字母合起来发一个音。','watch match kitchen catch']
+].map(([key,ipa,tip,words])=>({key,ipa,tip,words:words.toLowerCase().split(' ')}))
+function focusSpan(word,rule){
+ if(!rule.words.includes(word))return []
+ const i=word.search(new RegExp(rule.key.replace('_','.')))
+ if(i<0)return []
+ return [...rule.key].flatMap((c,j)=>c==='_'?[]:[i+j])
+}
+function soundWord(w,r){
+ const marks=focusSpan(w,r)
+ return [...w].map((c,j)=>marks.includes(j)?'<mark>'+esc(c)+'</mark>':esc(c)).join('')
+}
+function matchesFor(w){
+ return soundRules.filter(r=>focusSpan(w,r).length)
+}
+function soundPractice(){
+ const a=words(),covered=a.filter(x=>x.w.split(/[ -]/).some(w=>matchesFor(w).length))
+ page(back('自然拼读')+`<div class="panel quickBook"><span class="tag">当前词单</span><h2>${esc(list().name)}</h2><p class="muted">先听整词，再对照高亮字母听例词。选一组音，试试自己能不能听出来。</p>
+ <button class="btn camera" id="examples">练习常用字母组合</button></div><div id="sounds"></div>`)
+ const display=items=>{
+  $('#sounds').innerHTML=items.map((x,i)=>'<button class="bookRow" style="margin-top:10px" data-sound="'+i+'"><span class="word">'+esc(x.w)+'<small>'+esc(x.z)+'</small></span><span class="bookChange">'+(covered.includes(x)?'拼读':'慢速听')+' ›</span></button>').join('')
+  document.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>soundDetail(items[+b.dataset.sound]))
+ }
+ $('#examples').onclick=()=>soundDetail(null,0)
+ display([...covered,...a.filter(x=>!covered.includes(x))])
+}
+function soundDetail(x,index=0,returnTo=soundPractice){
+ const word=x?.w||'',units=word.split(/[ -]/).filter(Boolean)
+ const choices=x?units.flatMap(w=>matchesFor(w).map(r=>({w,r}))):soundRules.map(r=>({w:r.words[0],r}))
+ const chosen=choices[index],title=word||chosen.w
+ page('<header><button id="backSound">‹ 返回</button>自然拼读<span></span></header><section class="panel phonics"><span class="tag">'+(x?'听一听，拼一拼':'常用字母组合')+'</span><h2>'+esc(title)+'</h2>'+(x?esc(x.z):'')+
+ '<button id="slowSound" class="btn camera">'+speaker+' 慢速听整'+(units.length>1?'个词组':'词')+'</button>'+
+ (chosen?'<div class="soundTabs">'+choices.map(({w,r},j)=>'<button data-rule="'+j+'" aria-pressed="'+(index===j)+'">'+(units.length>1?esc(w)+' · ':'')+r.key.replace('_','…')+(x?'':' · '+w)+'</button>').join('')+'</div><div id="pattern"></div>':'<p class="muted">这个词还没有拼读提示，先听示范，再跟着读。</p>')+'</section>')
+ $('#backSound').onclick=()=>returnTo()
+ $('#slowSound').onclick=()=>say(title,true)
+ if(!chosen)return
+ document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>soundDetail(x,+b.dataset.rule,returnTo))
+ const {r,w}=chosen,example=r.words.find(v=>v!==w)
+ $('#pattern').innerHTML='<div class="compareSounds"><button id="targetSound">'+soundWord(w,r)+'</button><button id="egSound">'+soundWord(example,r)+'</button></div><b>/'+r.ipa+'/</b><p class="muted">'+r.tip+'</p><button class="btn" id="earTest">听音选词</button><div id="ear"></div>'
+ $('#targetSound').onclick=()=>say(w)
+ $('#egSound').onclick=()=>say(example)
+ const ask=()=>{
+  const options=shuffle([w,example]),answer=options[Math.floor(Math.random()*2)]
+  $('#ear').innerHTML='<div class="compareSounds">'+options.map((v,j)=>'<button data-pick="'+j+'">'+esc(v)+'</button>').join('')+'</div><p role="status" id="earResult">刚才读的是哪个词？</p>'
+  $('#earTest').textContent='再听一遍';$('#earTest').onclick=()=>say(answer)
+  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+   const ok=options[+b.dataset.pick]===answer
+   $('#earResult').textContent=ok?'听对啦！':'再听一遍，注意开头和结尾。'
+   if(ok){document.querySelectorAll('[data-pick]').forEach(t=>t.disabled=true);$('#earTest').textContent='再来一题';$('#earTest').onclick=ask}
+   else say(answer,true)
+  })
+  say(answer)
+ }
+ $('#earTest').onclick=ask
+ say(w,true)
+}
+
+function mistakeType(w,typed,help){
+ if(help)return '看过提示'
+ const bad=[...w].flatMap((c,i)=>typed[i]===c?[]:[i])
+ const [a,b]=bad
+ if(bad.length===2&&b===a+1&&w[a]===typed[b]&&w[b]===typed[a])return '顺序颠倒'
+ if(bad.some(i=>w[i]===w[i-1]||w[i]===w[i+1]))return '双写字母'
+ if(bad.length===1&&/[aeiou]/.test(w[a])&&/[aeiou]/.test(typed[a]))return '元音混淆'
+ return '字母拼写'
+}
+function noteError(x,typed,help,quiz=false){
+ const m=x.mistake??={count:0}
+ m.count++;m.date=day();m.clean=0;m.kind=mistakeType(x.w,typed,help)
+ m.typed=typed;m.help=help
+ if(x.s===3&&!quiz)remember(x,true)
+}
+function cleanRecall(x){
+ const m=x.mistake
+ if(!m||m.date===day()||m.last===day())return
+ m.clean=(m.clean||0)+1;m.last=day()
+}
+function mistakes(mastered=false){
+ return allWords().filter(x=>x.mistake&&((x.mistake.clean>=3)===mastered))
+ .sort((a,b)=>b.mistake.count-a.mistake.count||String(b.mistake.date).localeCompare(String(a.mistake.date)))
+}
+function recallErrors(ids){
+ const words=ids.map(byID).filter(Boolean)
+ if(!words.length)return
+ db.sessions??={}
+ const key='notebook'
+ const idsToTry=shuffle(words.map(uid))
+ round=db.sessions[key]={key,ids:idsToTry,todo:[],test:idsToTry.slice(),miss:[],streak:{},phase:'test',date:day()}
+ next()
+}
+function errorBook(done=false,filter=''){
+ const all=mistakes(done),groups=[...new Set(all.map(x=>x.mistake.kind))]
+ const shown=filter?all.filter(x=>x.mistake.kind===filter):all
+ const ids=shown.map(uid)
+ const active=recover('notebook')
+ const ix=allWords()
+ page(back('错词本')+`<div class="tabs"><button class="${!done?'on':''}" onclick="errorBook()">待巩固 ${mistakes().length}</button><button class="${done?'on':''}" onclick="errorBook(true)">已掌握 ${mistakes(true).length}</button></div>
+ <p class="note">在 3 个不同的日子独立听写正确，就移入「已掌握」。再写错或看提示，会回到「待巩固」。</p>
+ ${active?'<button class="btn" style="width:100%;margin-bottom:14px" onclick="begin(&quot;notebook&quot;,[])">继续上次错词听写</button>':''}
+ ${all.length?`<div class="errActions"><select aria-label="按错误类型筛选" id="kind" class="voiceSelect"><option value="">全部类型</option>${groups.map((k,i)=>'<option value="'+i+'" '+(filter===k?'selected':'')+'>'+esc(k)+' · '+all.filter(x=>x.mistake.kind===k).length+'</option>').join('')}</select><button class="btn" id="drill">听写 ${shown.length} 个</button></div>`:'<div class="panel"><h2>'+(done?'继续练习，慢慢积累':'暂时没有待巩固的词')+'</h2><p class="muted">拼写和随机听写时会自动记录。</p></div>'}
+ ${shown.map((x,i)=>{
+ const m=x.mistake,n=ix.indexOf(x),l=db.lists.find(l=>l.words.includes(x))
+ const model=[...x.w].map((c,j)=>m.typed&&m.typed[j]!==c?'<em>'+esc(c)+'</em>':esc(c)).join('')
+ return '<article class="errItem"><div class="between"><span class="tag">'+esc(m.kind)+' · 共 '+m.count+' 次</span><button class="sound" aria-label="听示范" onclick="say(allWords()['+n+'].w)">'+speaker+'</button></div><strong>'+model+'</strong> '+esc(x.z)+'<p class="note">'+(m.typed&&!m.help?'上次写成 <s>'+esc(m.typed)+'</s> · ':'')+esc(l.name)+' · '+esc(m.date||'之前')+'</p><div class="between"><small>独立拼对 '+Math.min(3,m.clean||0)+' / 3 天</small><button class="link" data-sound-error="'+i+'">拼读</button><button class="link" data-recall="'+i+'">单独练习 ›</button></div></article>'
+ }).join('')}`)
+ if(!all.length)return
+ $('#kind').onchange=e=>errorBook(done,e.target.value===''?'':groups[+e.target.value])
+ const run=scope=>{if(!active||confirm('开始新一轮错词听写？将替换上次未完成的错词听写，保留学习记录。'))recallErrors(scope)}
+ $('#drill').onclick=()=>run(ids)
+ document.querySelectorAll('[data-sound-error]').forEach(b=>b.onclick=()=>soundDetail(shown[+b.dataset.soundError],0,()=>errorBook(done,filter)))
+ document.querySelectorAll('[data-recall]').forEach(b=>b.onclick=()=>run([ids[+b.dataset.recall]]))
+}
+
 function home(keepPosition=false){
 const g=dailyGroups(),now=dailyState('now',g.now),last=dailyState('last',g.last),mainTask=g.now.length?now:g.last.length?last:null
 const priorReview=db.sessions?.review
@@ -435,8 +2743,9 @@ let a=words(),n=a.length,d=a.filter(x=>x.s===3).length
 page(`<header><div class="row">${logo}小熊单词屋</div><button class="btn camera" onclick="parentGate()">${cam}录入单词</button></header>
 <section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt="">${restDay()?`<span class="tag">★　星期日</span><h1>今天休息啦！</h1><small>周一再继续学习</small><br><button class="btn dark" style="margin-top:24px" onclick="start()">自由练习 ${arrow}</button>`:mainTask?dailyHero(mainTask):`<span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组练完啦！':'今天一起背单词！'}</h1><small>已练习 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${ongoing?'继续学习':d===n?'再练一遍':a.some(x=>x.s)?'继续学习':'开始练习'} ${arrow}</button>`}</section>
 ${!restDay()&&g.now.length&&g.last.length?lastCard(last):''}
-<div class="reviewCard">${restDay()?'<button style="flex:1;text-align:left" onclick="plan()">查看复习计划与练习记录 ›</button>':`<button onclick="plan()"  style="text-align:left;flex:1">间隔复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">查看计划与练习记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button>`}</div>
+<div class="reviewCard">${restDay()?'<button style="flex:1;text-align:left" onclick="plan()">查看复习计划与练习记录 ›</button>':`<button onclick="plan()"  style="text-align:left;flex:1">智能复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">查看计划与练习记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button>`}</div>
 ${!restDay()&&recover('review')?'<button class="btn" onclick="runReview()">继续上次复习与听写</button>':''}
+<div class="studyLinks"><button class="studyEntry" onclick="soundPractice()"><b>自然拼读</b><small>听音选词 ›</small></button><button class="studyEntry" onclick="errorBook()"><b>错词本</b><small>${mistakes().length} 个待巩固 ›</small></button></div>
 ${bookBar()}
 <div class="tabs bookTabs" role="group" aria-label="筛选单词">${['全部 '+n,'待练习 '+(n-d),'已练习 '+d].map((t,i)=>'<button class="'+(i===tab?'on':'')+'" aria-pressed="'+(i===tab)+'" onclick="tab='+i+';home(true)">'+t+'</button>').join('')}</div>
 ${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item"><button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'已练习'][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词从这里开始练习</p>`,keepPosition)}
@@ -875,11 +3184,12 @@ function score(correct){
  if(!correct){round.errors??=[];if(round.phase==='test'&&!round.errors.includes(id))round.errors.push(id);
   if(!round.miss.includes(id))round.miss.push(id)
   round.streak[id]=0;x.due=reviewDate(day(1));x.level=0
-  if(x.history?.at(-1)?.date===day())x.history[x.history.length-1].hard=true
+  if(x.s===3)remember(x,true)
  }else if(round.miss.includes(id))round.streak[id]=(round.streak[id]||0)+1
  if(correct&&(!round.miss.includes(id)||round.streak[id]>=3)){
   if(round.key==='daily-last'&&x.history?.at(-1)?.date!==day()){x.hard=round.miss.includes(id);finish(x)}
-  if(round.date===day())x.passed=day()
+  if(!round.miss.includes(id)){cleanRecall(x);if(x.s===3&&round.key==="notebook")remember(x,false)}
+  if(round.key!=='notebook'&&round.date===day())x.passed=day()
  }
  if(!round.test.length){
   round.phase='retry'
@@ -951,6 +3261,11 @@ function grade(reveal){
  }
  keys.hidden=true;hint.hidden=true
  let message=''
+ if(!success){
+  let pos=0
+  const typed=[...w].map((c,j)=>mask[j]?values[pos++]||'_':c).join('')
+  noteError(current,typed,reveal,quiz)
+ }
  if(quiz)message=score(success)
  else if(!success){
   current.hard=true
@@ -963,12 +3278,21 @@ function grade(reveal){
  let tip=''
  if(!success){
   if(reveal)tip='先听一遍，记住拼法，再自己试试。'
+  else if(current.mistake.kind==='顺序颠倒')tip='两个字母写反了，按从左到右的顺序再拼一次。'
   else if(dbl!==undefined)tip='这里有两个连续的 '+w[dbl]+'，一起读一读。'
   else if(wrong.size===1){
    const part=w.slice(0,first).split(' ').length
    const pos=w.slice(0,first).split(' ').pop().replace(/[^a-z]/g,'').length+1
    tip=(w.includes(' ')?'第 '+part+' 个词的':'')+'第 '+pos+' 个字母是 '+w[first]+'。'
   }else tip='对照上面的拼写，记住标出来的 '+wrong.size+' 个字母。'
+ }
+ if(!success&&!reveal){
+  let offset=0
+  for(const unit of w.split(/[ -]/)){
+   const rule=matchesFor(unit).find(r=>focusSpan(unit,r).some(j=>wrong.has(offset+j)))
+   if(rule){tip+=' '+rule.key.replace('_','…')+' 在 '+unit+' 里读 /'+rule.ipa+'/，对照 '+rule.words.find(v=>v!==unit)+'。';break}
+   offset+=unit.length+1
+  }
  }
  const title=success?(quiz?message:'拼对啦！'):reveal?'一起记一记':'有 '+wrong.size+' 个字母要改'
  const label=success?(stage?'继续 · 开口读':'继续 · 完整拼写'):quiz&&round.test[0]!==current.uid?'先练下一题，稍后再拼':'再拼一次'
