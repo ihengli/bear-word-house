@@ -218,28 +218,47 @@ function day(offset=0){
  const d=new Date();d.setDate(d.getDate()+offset)
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
+const restDay=()=>new Date().getDay()===0
+// Sunday previews the next six-day learning week.
 function monday(offset=0){
- return day(offset-(new Date().getDay()+6)%7)
+ return day(offset+1-new Date().getDay())
+}
+function dateText(d){
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+function reviewDate(date){
+ const d=new Date(date+'T12:00:00')
+ if(d.getDay()!==0)return date
+ d.setDate(d.getDate()+1)
+ return dateText(d)
 }
 function weekOf(l){
  return l.week===monday()?'now':l.week===monday(-7)?'last':'other'
 }
 function initWeeks(){
  for(const l of db.lists){
-  if(l.week!==undefined)continue
   const rec=db.imports?.find(r=>r.name===l.name&&Number.isFinite(r.created)&&Number.isFinite(new Date(r.created).getTime()))
+  if(l.week!==undefined){
+   if(!db.sixDaySchedule&&rec&&new Date(rec.created).getDay()===0){
+    const d=new Date(rec.created)
+    d.setDate(d.getDate()-6)
+    const old=dateText(d)
+    if(l.week===old)l.week=reviewDate(dateText(new Date(rec.created)))
+   }
+   continue
+  }
   if(rec){
    const date=new Date(rec.created)
-   date.setDate(date.getDate()-(date.getDay()+6)%7)
+   date.setDate(date.getDate()+1-date.getDay())
    l.week=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
   }else l.week=l===list()&&l.name!=='水果乐园 · 示例'?monday():''
  }
 }
 function weekSettings(){
- const dates=n=>monday(n).slice(5).replace('-','/')+' – '+monday(n+6).slice(5).replace('-','/')
- page(parentBack('每周学习安排')+`<section class="panel quickBook"><h2>每周一自动换周</h2>
- <p class="muted">本周 · ${dates(0)}　每天练习，最后听写。<br>上周 · ${dates(-7)}　每天听写，未学完的先补练。<br>更早的词单按复习计划巩固。相同的单词和释义每天只排一次。</p>
- ${db.lists.map((l,i)=>'<label for="week'+i+'">'+esc(l.name)+' · '+l.words.length+' 个</label><select id="week'+i+'" class="voiceSelect">'+[['now','本周学习'],['last','上周巩固'],['other','仅按复习计划']].map(([v,label])=>'<option value="'+v+'" '+(weekOf(l)===v?'selected':'')+'>'+label+'</option>').join('')+'</select>').join('')}
+ const dates=n=>monday(n).slice(5).replace('-','/')+' – '+monday(n+5).slice(5).replace('-','/')
+ page(parentBack('每周学习安排')+`<section class="panel quickBook"><h2>周一至周六学习</h2>
+ <p class="muted">周日休息，可自由练习。周日录入的新词从下周一开始。<br><br>${restDay()?'下周':'本周'} · ${dates(0)}　每天练习，最后听写。<br>${restDay()?'本周':'上周'} · ${dates(-7)}　每天听写，未学完的先补练。<br>更早的词单按复习计划巩固。相同的单词和释义每天只排一次。</p>
+ ${db.lists.map((l,i)=>'<label for="week'+i+'">'+esc(l.name)+' · '+l.words.length+' 个</label><select id="week'+i+'" class="voiceSelect">'+[['now',restDay()?'下周学习':'本周学习'],['last',restDay()?'下周巩固':'上周巩固'],['other','仅按复习计划']].map(([v,label])=>'<option value="'+v+'" '+(weekOf(l)===v?'selected':'')+'>'+label+'</option>').join('')+'</select>').join('')}
  <button class="btn" style="margin-top:24px" id="saveWeeks">保存安排</button></section>`)
  $('#saveWeeks').onclick=()=>{
   db.lists.forEach((l,i)=>{const v=$('#week'+i).value;l.week=v==='now'?monday():v==='last'?monday(-7):''})
@@ -266,6 +285,7 @@ function dailyState(k,items){
  return {k,key,items,left,active,count:items.length-left.length,title:k==='now'?'本周学习':'上周巩固'}
 }
 function dailyStart(k){
+ if(restDay())return home()
  const t=dailyState(k,dailyGroups()[k])
  if(!t.items.length)return home()
  begin(t.key,t.left.length?t.left:t.items)
@@ -284,34 +304,37 @@ function lastCard(t){
 }
 
 const intervals=[1,3,7,14,30],allWords=()=>db.lists.flatMap(l=>l.words)
-const due=x=>x.s===3&&x.due<=day()
+const due=x=>!restDay()&&x.s===3&&x.due<=day()
 function olderWords(){
  const g=dailyGroups(),assigned=new Set([...g.now,...g.last].map(wordKey))
  return allWords().filter(x=>!assigned.has(wordKey(x)))
 }
 const pending=()=>olderWords().filter(due).sort((a,b)=>a.due.localeCompare(b.due))
 function migrate(){
- for(const x of allWords())if(x.s===3&&!x.due){x.due=day();x.level=0}
+ for(const x of allWords())if(x.s===3){
+  if(!x.due){x.due=day();x.level=0}
+  x.due=reviewDate(x.due)
+ }
  save()
 }
 function finish(x){
  const learned=x.s===3
  if(!learned||due(x)||x.hard){
   x.level=x.hard||!learned?0:Math.min((x.level||0)+1,4)
-  x.due=day(intervals[x.level])
+  x.due=reviewDate(day(intervals[x.level]))
  }
  x.history=[...(x.history||[]),{date:day(),hard:!!x.hard}];x.s=3;x.hard=false;x.resume=0
 }
-function runReview(){begin('review',pending())}
+function runReview(){if(restDay()||(!recover('review')&&!pending().length))return plan();begin('review',pending())}
 function plan(){
  const a=allWords(),n=pending().length
  const tasks=db.lists.flatMap((l,i)=>l.words.map((x,j)=>({x,i,j}))).filter(t=>t.x.s===3).sort((a,b)=>a.x.due.localeCompare(b.x.due))
  const history=tasks.flatMap(({x,i})=>(x.history||[]).map(h=>({...h,w:x.w,i}))).sort((a,b)=>b.date.localeCompare(a.date))
  const older=new Set(olderWords()),g=dailyGroups()
  let last=''
- page(back('复习计划')+`<section class="panel" style="margin-top:0"><h2>${n?'间隔复习 '+n+' 个单词':'今天没有额外复习'}</h2><p class="muted">本周每天练习 ${g.now.length} 个 · 上周每天巩固 ${g.last.length} 个<br>全部词单共 ${a.length} 个词 · 已学 ${tasks.length} 个</p>
+ page(back('复习计划')+`<section class="panel" style="margin-top:0"><h2>${n?'间隔复习 '+n+' 个单词':'今天没有额外复习'}</h2><p class="muted">周一至周六 · 每天学习 ${g.now.length} 个，巩固 ${g.last.length} 个<br>全部词单共 ${a.length} 个词 · 已学 ${tasks.length} 个</p>
  ${n?'<button class="btn" onclick="runReview()">开始复习</button>':''}
- <p class="note">本周和上周的任务在首页单独练习，不重复安排。其他词学完后隔 1 天复习，顺利通过后依次间隔 3、7、14、30 天，之后每 30 天巩固。拼错或看提示的词明天再练。漏掉的词会保留。</p></section>
+ <p class="note">本周和上周的任务在首页单独练习，不重复安排。其他词学完后隔 1 天复习，顺利通过后依次间隔 3、7、14、30 天，之后每 30 天巩固。错词在下个学习日再练，周日的复习顺延至周一。漏掉的词会保留。</p></section>
  <div class="tabs section"><button class="on" id="futureBtn">下次复习</button><button id="pastBtn">练习记录</button></div>
  <div id="future">${tasks.filter(t=>older.has(t.x)).map(({x,i,j})=>{
  let label=last!==x.due?'<h3>'+x.due+(x.due<day()?' · 待补练':due(x)?' · 今天':'')+'</h3>':''
@@ -347,7 +370,7 @@ function backup(){
 const bookIcon='<svg class="bookIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>'
 function bookBar(){
  const many=db.lists.length>1
- const label={now:'本周学习',last:'上周巩固',other:''}[weekOf(list())]
+ const label=restDay()?'':{now:'本周学习',last:'上周巩固',other:''}[weekOf(list())]
  const title=bookIcon+'<span class="bookName">'+esc(list().name)+'</span>'+(label?'<small style="font-size:12px;color:#916027;white-space:nowrap">'+label+'</small>':'')
  return '<div class="between booksHead"><h2>我的单词本</h2><small>共 '+db.lists.length+' 本</small></div>'+
  (many?'<button class="bookRow" id="switchBook" aria-haspopup="dialog" onclick="openBooks()">'+title+'<span class="bookChange">切换</span></button>':'<div class="bookRow">'+title+'</div>')
@@ -392,19 +415,18 @@ function chooseBook(i){
 function home(keepPosition=false){
 const g=dailyGroups(),now=dailyState('now',g.now),last=dailyState('last',g.last),mainTask=g.now.length?now:g.last.length?last:null
 const priorReview=db.sessions?.review
-if(priorReview){
+if(priorReview&&!restDay()){
  const oldIds=new Set(olderWords().map(x=>x.uid))
  for(const f of ['ids','todo','test','miss'])priorReview[f]=priorReview[f].filter(id=>oldIds.has(id))
 }
 const ongoing=recover(list().uid),retry=ongoing?.phase==='retry',checking=ongoing&&ongoing.phase!=='learn'
 let a=words(),n=a.length,d=a.filter(x=>x.s===3).length
 page(`<header><div class="row">${logo}小熊单词屋</div><button class="btn camera" onclick="parentGate()">${cam}录入单词</button></header>
-<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt="">${mainTask?dailyHero(mainTask):`<span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组练完啦！':'今天一起背单词！'}</h1><small>已练习 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${ongoing?'继续学习':d===n?'再练一遍':a.some(x=>x.s)?'继续学习':'开始练习'} ${arrow}</button>`}</section>
-${g.now.length&&g.last.length?lastCard(last):''}
-<div class="reviewCard"><button onclick="plan()" style="text-align:left;flex:1">间隔复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">查看计划与练习记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button></div>
-${recover('review')?'<button class="btn" onclick="runReview()">继续上次复习与听写</button>':''}
+<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt="">${restDay()?`<span class="tag">★　星期日</span><h1>今天休息啦！</h1><small>周一再继续学习</small><br><button class="btn dark" style="margin-top:24px" onclick="start()">自由练习 ${arrow}</button>`:mainTask?dailyHero(mainTask):`<span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组练完啦！':'今天一起背单词！'}</h1><small>已练习 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${ongoing?'继续学习':d===n?'再练一遍':a.some(x=>x.s)?'继续学习':'开始练习'} ${arrow}</button>`}</section>
+${!restDay()&&g.now.length&&g.last.length?lastCard(last):''}
+<div class="reviewCard">${restDay()?'<button style="flex:1;text-align:left" onclick="plan()">查看复习计划与练习记录 ›</button>':`<button onclick="plan()"  style="text-align:left;flex:1">间隔复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">查看计划与练习记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button>`}</div>
+${!restDay()&&recover('review')?'<button class="btn" onclick="runReview()">继续上次复习与听写</button>':''}
 ${bookBar()}
-${mainTask?'<button class="link" style="display:block;margin:12px auto" onclick="start()">'+(ongoing?'继续学习此词单':'单独练习此词单')+' ›</button>':''}
 <div class="tabs bookTabs" role="group" aria-label="筛选单词">${['全部 '+n,'待练习 '+(n-d),'已练习 '+d].map((t,i)=>'<button class="'+(i===tab?'on':'')+'" aria-pressed="'+(i===tab)+'" onclick="tab='+i+';home(true)">'+t+'</button>').join('')}</div>
 ${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item"><button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'已练习'][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词从这里开始练习</p>`,keepPosition)}
 const back=t=>'<header><button onclick="home()">‹ 返回</button>'+t+'<span></span></header>'
@@ -514,7 +536,7 @@ function drawHistory(){
 function aiImport(data=''){
  page(parentBack('AI 词单导入')+`<section class="panel quickBook">
  <h2>粘贴链接，自动导入</h2>
- <p class="muted">新词单自动加入本周学习，可在「每周学习安排」调整。词单和学习进度只保存在当前浏览器，换设备前请先备份。</p>
+ <p class="muted">新词单自动加入学习安排，周日录入的从周一开始，可在「每周学习安排」调整。词单和学习进度只保存在当前浏览器，换设备前请先备份。</p>
  <form id="quickForm"><label for="quickName">词单名称（选填）</label><input id="quickName" maxlength="50" placeholder="例如 五年级 · 第三单元">
  <label for="quickLink">词单链接</label><input id="quickLink" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://ihengli.github.io/…#words=…">
  <p id="linkError" role="alert"></p><button class="btn" id="quickGo">粘贴并导入</button></form>
@@ -578,7 +600,7 @@ function receiveWords(){
 function parentHub(){
  const tools=[
  ['aiImport()','AI 词单导入','粘贴链接或文字 · 查看本机导入记录'],
- ['weekSettings()','每周学习安排','设置本周学习和上周巩固 · 周一自动换周'],
+ ['weekSettings()','每周学习安排','周一至周六学习 · 周日休息'],
  ['edit(false)','新建词单','拍照、选照片或手动输入'],
  ['shelf()','小学词库','五、六年级 · 选择主题加入单词本'],
  ['edit(true)','编辑当前词单',list().name],
@@ -703,7 +725,7 @@ THE SOFTWARE.
 }
 function pack(i){
  const [grade,title,a]=packs[i],k=db.lists.findIndex(l=>l.pack===i)
- page('<header><button onclick="shelf('+grade+')">‹ 词库</button>'+title+'</header><button class="btn" style="width:100%;margin-bottom:20px" id="join">'+(k<0?'加入本周学习':'切换到这组词单')+'</button>'+a.map((x,j)=>`<div class="item"><span class="word">${x.w}<small>${x.z}</small></span><button class="sound" onclick="say(packs[${i}][2][${j}].w)">${speaker}</button></div>`).join(''))
+ page('<header><button onclick="shelf('+grade+')">‹ 词库</button>'+title+'</header><button class="btn" style="width:100%;margin-bottom:20px" id="join">'+(k<0?'加入学习安排':'切换到这组词单')+'</button>'+a.map((x,j)=>`<div class="item"><span class="word">${x.w}<small>${x.z}</small></span><button class="sound" onclick="say(packs[${i}][2][${j}].w)">${speaker}</button></div>`).join(''))
  $('#join').onclick=()=>{
  if(k<0)db.lists.unshift({week:monday(),name:(grade===5?'五':'六')+'年级 · '+title,pack:i,words:a.map(x=>({...x,s:0}))})
  db.i=Math.max(k,0);tab=0;save();home();notice('已切换至 '+list().name)
@@ -755,8 +777,8 @@ function next(){
   const hard=round.miss.map(byID).filter(Boolean)
   delete db.sessions[round.key];save()
   const groups=dailyGroups()
-  const nextGroup=round.key==='daily-now'&&groups.last.some(x=>x.passed!==day())&&!groups.now.some(x=>x.passed!==day())
-  page(back('本轮完成')+`<section class="panel"><img width="150" src="bear-180.png" style="border-radius:34px"><h1>全部过关啦！</h1><p>随机听写 ${round.ids.length} 条 · 首次拼对 ${round.ids.length-(round.errors||[]).length} 条</p>${hard.length?'<p>已连续拼对 3 次，明天再巩固</p>'+hard.map(x=>'<div class="item"><b>'+esc(x.w)+'</b> '+esc(x.z)+'</div>').join(''):'<p>这次听写全对，真棒！</p>'}${nextGroup?'<button class="btn" onclick="dailyStart(\'last\')">继续巩固上周单词</button>':''}<button class="${nextGroup?'link':'btn'}" onclick="tab=0;home()">完成</button></section>`)
+  const nextGroup=!restDay()&&round.key==='daily-now'&&groups.last.some(x=>x.passed!==day())&&!groups.now.some(x=>x.passed!==day())
+  page(back('本轮完成')+`<section class="panel"><img width="150" src="bear-180.png" style="border-radius:34px"><h1>全部过关啦！</h1><p>随机听写 ${round.ids.length} 条 · 首次拼对 ${round.ids.length-(round.errors||[]).length} 条</p>${hard.length?'<p>已连续拼对 3 次，下个学习日再巩固</p>'+hard.map(x=>'<div class="item"><b>'+esc(x.w)+'</b> '+esc(x.z)+'</div>').join(''):'<p>这次听写全对，真棒！</p>'}${nextGroup?'<button class="btn" onclick="dailyStart(\'last\')">继续巩固上周单词</button>':''}<button class="${nextGroup?'link':'btn'}" onclick="tab=0;home()">完成</button></section>`)
   return
  }
  current=byID(ids[0]);total=round.ids.length;queue=ids.slice(1)
@@ -774,7 +796,7 @@ function score(correct){
  const id=round.test.shift(),x=byID(id)
  if(!correct){round.errors??=[];if(round.phase==='test'&&!round.errors.includes(id))round.errors.push(id);
   if(!round.miss.includes(id))round.miss.push(id)
-  round.streak[id]=0;x.due=day(1);x.level=0
+  round.streak[id]=0;x.due=reviewDate(day(1));x.level=0
   if(x.history?.at(-1)?.date===day())x.history[x.history.length-1].hard=true
  }else if(round.miss.includes(id))round.streak[id]=(round.streak[id]||0)+1
  if(correct&&(!round.miss.includes(id)||round.streak[id]>=3)){
@@ -928,6 +950,7 @@ rec.start();b.disabled=false;b.textContent='结束录音';b.onclick=()=>{if(rec.
 // Keep books, local import history and review state from previous versions.
 delete db.family
 initWeeks()
+db.sixDaySchedule=true
 migrate()
 home()
 if(typeof location!=='undefined'){window.addEventListener('hashchange',receiveWords)
