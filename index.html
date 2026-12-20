@@ -260,16 +260,19 @@ function validate(data){
 }
 function backup(){
  page(parentBack('词单与备份')+`<section class="panel"><h2>把词单给孩子</h2><p class="note">导出「${esc(list().name)}」的单词和释义。将文件发到另一台设备，在那里打开本页，导入后会新增一份词单。</p><button class="btn" onclick="download({type:'words',lists:[{name:list().name,words:words().map(({w,z})=>({w,z,s:0}))}]},list().name)">导出当前词单</button></section>
- <section class="panel"><h2>保存学习进度</h2><p class="note">词单和进度自动保存在当前浏览器。换手机或清理浏览器前请备份。备份包含全部词单、练习记录和复习日期，不含照片或录音。</p><button class="btn camera" onclick="download({type:'backup',lists:db.lists},'小熊学习备份-'+day())">备份全部记录</button><input id="restore" type="file" accept=".json,application/json" hidden><button class="btn" onclick="$('#restore').click()">导入词单或备份</button><p class="muted">导入的词单会追加到列表，已有记录会保留。</p></section>`)
+ <section class="panel"><h2>保存学习进度</h2><p class="note">词单和进度自动保存在当前浏览器。换手机或清理浏览器前请备份。备份包含全部词单、练习记录和复习日期，不含照片或录音。</p><button class="btn camera" onclick="download({type:'backup',lists:[...db.lists,...(db.localBooks||[])]},'小熊学习备份-'+day())">备份全部记录</button><input id="restore" type="file" accept=".json,application/json" hidden><button class="btn" onclick="$('#restore').click()">导入词单或备份</button><p class="muted">导入的词单会追加到列表，已有记录会保留。</p></section>`)
+ if(db.family?.role==='child'){
+  $('#restore').nextElementSibling.remove();$('#restore').nextElementSibling.textContent='孩子设备只接收家庭词库，请在家长设备导入词单。';return
+ }
  $('#restore').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  e.target.value=''
  try{
  const data=JSON.parse(await file.text());validate(data)
  if(!confirm('将新增 '+data.lists.length+' 份词单，保留原有词单。继续吗？'))return
- for(const l of data.lists){delete l.uid;delete l.pack;for(const x of l.words)delete x.uid}
+ for(const l of data.lists){delete l.uid;delete l.pack;delete l.bookId;for(const x of l.words)delete x.uid}
  const updated={...db,lists:[...data.lists,...db.lists],i:0}
- localStorage.setItem('bearV1',JSON.stringify(updated));db=updated;migrate();tab=0;home();notice('已导入')
+ localStorage.setItem('bearV1',JSON.stringify(updated));db=updated;migrate();libraryChanged();tab=0;home();notice('已导入')
  }catch{notice('请检查备份格式或浏览器存储空间')}
  }
 }
@@ -298,7 +301,7 @@ function openBooks(){
   options.scrollTop=0
  }
  if(search)search.oninput=render
- dialog.onclose=()=>dialog.remove()
+ dialog.onclose=()=>{dialog.remove();if(pendingBook&&$('.reviewCard'))home(true)}
  dialog.querySelector('button').onclick=()=>dialog.close()
  dialog.onclick=e=>{
   if(e.target!==dialog)return
@@ -315,7 +318,7 @@ function openBooks(){
 }
 function chooseBook(i){
  if(!db.lists[i]||db.i===i)return
- db.i=i;tab=0;save();home(true)
+ db.i=i;tab=0;libraryChanged();home(true)
  $('#switchBook').focus({preventScroll:true})
 }
 function home(keepPosition=false){
@@ -423,25 +426,29 @@ async function requestCloud(f,op,extra={}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000)
  try{
   const response=await fetch(familyAPI,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({op,token:f.token,...extra}),signal:controller.signal})
-  if(!response.ok)throw Error('sync')
+  if(!response.ok)throw Error(response.status===409?'conflict':'sync')
   return await response.json()
  }finally{clearTimeout(timeout)}
 }
 async function familyKey(f){
  return crypto.subtle.importKey('raw',Uint8Array.from(f.secret.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['encrypt','decrypt'])
 }
-async function seal(f,r){
+function seal(f,r){return encryptData(f,{link:r.link,name:r.name,created:r.created,words:r.words})}
+async function encryptData(f,value){
  const iv=crypto.getRandomValues(new Uint8Array(12))
- const bytes=new TextEncoder().encode(JSON.stringify({link:r.link,name:r.name,created:r.created,words:r.words}))
+ const bytes=new TextEncoder().encode(JSON.stringify(value))
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await familyKey(f),bytes)
  let binary=''
  for(const x of [...iv,...new Uint8Array(data)])binary+=String.fromCharCode(x)
  return btoa(binary)
 }
-async function unseal(f,row){
+async function decryptData(f,row){
  const data=Uint8Array.from(atob(row.payload),c=>c.charCodeAt(0))
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await familyKey(f),data.slice(12))
- const {link,name,words,created}=JSON.parse(new TextDecoder().decode(plain))
+ return JSON.parse(new TextDecoder().decode(plain))
+}
+async function unseal(f,row){
+ const {link,name,words,created}=await decryptData(f,row)
  const a=words||readImport(link)
  if(typeof name!=='string'||name.length>200||!Array.isArray(a)||!a.length||a.length>500||!a.every(x=>typeof x.w==='string'&&/^[a-z]+(?:[' -][a-z]+)*$/.test(x.w)&&typeof x.z==='string'))throw Error('invalid book')
  return {seq:row.seq,event:row.event,created:created||row.created,name,link,words}
@@ -456,75 +463,188 @@ function setCloudNote(msg){
  if($('#syncNote'))$('#syncNote').textContent=msg
  if($('#homeCloud'))$('#homeCloud').textContent=msg
 }
+function familyPage(){
+ page(parentBack('家庭同步')+'<div id="familyBox"></div><section class="panel quickBook"><h2>连接已有家庭</h2><p class="muted">首次连接，在这里粘贴电脑复制的孩子配对链接，或在手机常用浏览器里直接打开链接。</p><form id="pairForm"><input id="pairField" type="password" aria-label="配对链接" placeholder="粘贴家庭配对链接" autocomplete="off"><button class="btn">连接家庭</button></form></section>')
+ $('#pairForm').onsubmit=e=>{
+  e.preventDefault()
+  const url=$('#pairField').value.trim()
+  if(!url.startsWith(bookUrl+'#'))return notice('请粘贴完整的小熊配对链接')
+  familyLink(url.slice(bookUrl.length))
+ }
+ showFamily();syncFamily()
+}
 function showFamily(){
  const box=$('#familyBox'),f=db.family
  if(!box)return
- box.innerHTML='<section class="panel quickBook"><h2>家庭同步</h2><p class="muted" role="status" id="syncNote"></p>'+
- (!hosted?'<p>请在小熊单词屋正式网页使用云同步。</p>':f?.role==='child'?'<p>这台设备只接收家长的最新词单。</p>':'<button class="btn camera" id="assignBook">同步当前词单给孩子</button>'+
- (f?.ready?'<button class="btn" id="copyChild">复制孩子配对链接</button><p class="muted">在孩子常用的浏览器打开一次。持有链接的人可读取最新词单，请勿公开。</p><details><summary>换手机或备份家庭密钥</summary><p>请私下保存家长恢复链接。它能读取历史、修改词单，切勿发给孩子。清除浏览器数据后需要它找回家庭。</p><button class="btn camera" id="copyOwner">复制家长恢复链接</button></details>':'<p class="muted">首次导入后自动建立家庭。只同步词单和导入记录，学习进度留在本机。已有家庭请先打开家长恢复链接。</p>'))+
- (f?'<button class="btn camera" id="retrySync">重新同步</button>':'')+'</section>'
- setCloudNote(cloudNote||(!hosted?'本机模式':!f?'等待首次导入':f.ready?'家庭已连接':'等待同步'))
- if($('#retrySync'))$('#retrySync').onclick=()=>syncFamily(true,true)
+ const child=f?.role==='child',ready=f?.ready&&f.version
+ const assigned=db.lists.find(b=>b.bookId===f?.assigned)||list()
+ box.innerHTML=`<section class="panel quickBook">
+ <h2>${!f?'家庭同步':child?'孩子设备 · 只读':'家长设备'}</h2>
+ <p id="syncNote" class="muted" role="status"></p>
+ ${!hosted?'<p>请使用小熊单词屋正式网址连接家庭。</p>':
+ !f?'<p>电脑首次开启时，将同步本机全部词单。手机要加入已有家庭，请使用配对链接。</p><button class="btn" id="assignBook">开启家庭同步</button>':
+ '<p style="overflow-wrap:anywhere">共 '+db.lists.length+' 本 · 家长指定「'+esc(assigned.name)+'」</p>'+
+ (child?'<p class="muted">打开网页自动接收全部词单。你可以在本机切换练习。</p>':
+ '<p class="muted">新增、编辑、删除和切换词单都会自动同步给孩子。</p>'+
+ (ready?'<button class="btn" id="copyChild">复制孩子配对链接</button><p class="muted">用孩子的常用浏览器打开一次即可。持有链接的人可以读取全部家庭词单，请勿公开。</p><details><summary>备份家长恢复链接</summary><p>恢复链接可修改词库和查看导入记录，请单独保管，不要发给孩子。</p><button class="btn camera" id="copyOwner">复制家长恢复链接</button></details>':''))+
+ (f.conflict?'<p>其他家长设备也更新了词库，请选择要保留的版本。未选版本会在本机留存备份。</p><button id="useRemote" class="btn">使用云端词库</button><button id="useLocal" class="btn camera">使用本机词库</button>':'<button class="btn camera" id="retrySync">重新同步</button>')}
+ <small>学习进度、错词和复习日期仅保存在各自设备。</small>
+ </section>`
+ setCloudNote(cloudNote||(!hosted?'本机模式':!f?'尚未配对':f.conflict?'有两个版本待选择':f.dirty?'待上传':ready?'家庭已连接':'正在连接'))
+ if($('#assignBook'))$('#assignBook').onclick=()=>{libraryChanged();showFamily()}
+ if($('#retrySync'))$('#retrySync').onclick=()=>syncFamily(!!$('#importHistory'),true)
  if($('#copyChild'))$('#copyChild').onclick=()=>copyBear(pairURL(false))
  if($('#copyOwner'))$('#copyOwner').onclick=()=>{if(confirm('恢复链接拥有家长权限。请保存到私人位置，确定复制吗？'))copyBear(pairURL(true))}
- if($('#assignBook')){
-  $('#assignBook').textContent='同步「'+list().name+'」给孩子'
-  $('#assignBook').style.cssText='white-space:normal;overflow-wrap:anywhere;height:auto;min-height:46px'
-  $('#assignBook').onclick=()=>{
-  const a=words().map(({w,z})=>({w,z}))
-  if(a.length>500||JSON.stringify(a).length>20000)return notice('词单太大，请拆分后同步')
-  recordBook(a,list().name,true)
-  }
+ if($('#useLocal'))$('#useLocal').onclick=()=>resolveLibrary(true)
+ if($('#useRemote'))$('#useRemote').onclick=()=>resolveLibrary(false)
+}
+function ensureIds(){
+ const seen=new Set()
+ for(const l of db.lists){
+  if(!l.bookId||seen.has(l.bookId))l.bookId=randomKey()
+  seen.add(l.bookId)
  }
+}
+// Only allow vocabulary fields into the encrypted snapshot. Learning state stays local.
+function vocabulary(f){
+ ensureIds()
+ const books=db.lists.map(l=>({id:l.bookId,name:l.name,pack:Number.isInteger(l.pack)?l.pack:undefined,words:l.words.map(({w,z})=>[w,z||''])}))
+ return {books,assigned:books.some(b=>b.id===f.assigned)?f.assigned:list().bookId}
+}
+function markLibrary(){
+ if(!hosted||db.family?.role==='child')return
+ const f=db.family??=newFamily()
+ ensureIds();f.assigned=list().bookId;f.dirty=randomKey();pendingBook=null
+}
+function libraryChanged(){
+ markLibrary();save()
+ if(hosted&&db.family?.role==='parent')syncFamily()
+}
+function localTwin(l,b){
+ return l.name===b.name&&l.words.length===b.words.length&&l.words.every((x,i)=>x.w===b.words[i][0])
+}
+function mergeLibrary(snap){
+ const all=new Set([...db.lists,...(db.localBooks||[])])
+ const books=snap.books.map(b=>{
+  const l=[...all].find(x=>x.bookId===b.id)||[...all].find(x=>!x.bookId&&localTwin(x,b))||
+   [...all].find(x=>!x.bookId&&x.words.length===b.words.length&&x.words.every((w,i)=>w.w===b.words[i][0]))
+  all.delete(l)
+  const prior=new Map([...(l?.retired||[]),...(l?.words||[])].map(x=>[x.w,x]))
+  const words=b.words.map(([w,z])=>{
+   const x=prior.get(w);prior.delete(w)
+   return {...(x||{s:0}),w,z}
+  })
+  const out={bookId:b.id,name:b.name,words,retired:[...prior.values()]}
+  if(l?.uid)out.uid=l.uid
+  if(Number.isInteger(b.pack))out.pack=b.pack
+  return out
+ })
+ db.localBooks=[...all];db.lists=books
+ db.i=books.findIndex(b=>b.bookId===snap.assigned);tab=0
+ db.family.assigned=snap.assigned;db.family.version=snap.version
 }
 function usePending(){
  const r=pendingBook
  if(!r)return
  pendingBook=null
- const a=r.words||readImport(r.link)
- if(a){
-  const same=list().words.length===a.length&&list().words.every((x,i)=>a[i].w===x.w&&a[i].z===x.z)
-  if(!same)activateBook(a,r.name)
-  db.family.last=r.seq;cloudNote='已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});save()
+ if(r.books)mergeLibrary(r)
+ else{
+  const a=r.words||readImport(r.link)
+  if(a)activateBook(a,r.name)
+  db.family.last=r.seq
  }
+ cloudNote='已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});save()
+}
+async function fetchLibrary(f,version=0){
+ const row=await requestCloud(f,'library',{version})
+ if(!row.payload)return row
+ const data=await decryptData(f,row)
+ if(!Array.isArray(data.books)||!data.books.length||new Set(data.books.map(b=>b.id)).size!==data.books.length||
+ !data.books.some(b=>b.id===data.assigned)||!data.books.every(b=>/^[a-f0-9]{64}$/.test(b.id)&&typeof b.name==='string'&&Array.isArray(b.words)&&b.words.length&&b.words.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&/^[a-z]+(?:[' -][a-z]+)*$/.test(x[0])&&typeof x[1]==='string')))throw Error('bad data')
+ return {...data,version:row.version,event:row.event}
+}
+async function resolveLibrary(local){
+ const f=db.family
+ if(!f?.conflict||f.role!=='parent'||!confirm(local?'将用本机词库更新家庭词库，继续吗？':'将载入云端词库，继续吗？'))return
+ try{
+  const snap=await fetchLibrary(f)
+  if(f!==db.family||!snap.books)return
+  localStorage.setItem('bearConflictBackup',JSON.stringify(local?snap:vocabulary(f)))
+  f.version=snap.version;delete f.conflict;delete f.dirty
+  if(local){libraryChanged();showFamily()}
+  else{pendingBook=snap;home()}
+ }catch{notice('未能完成，请检查网络和本机存储空间')}
+}
+async function publishLibrary(f){
+ const event=f.dirty,version=f.version||0
+ const payload=await encryptData(f,vocabulary(f))
+ if(payload.length>1750000)throw Error('large')
+ const sent=await requestCloud(f,'publish',{version,event,payload})
+ if(f!==db.family)return
+ f.version=sent.version
+ if(f.dirty===event)delete f.dirty
+ save()
 }
 function syncFamily(history=false,force=false,before=null){
  if(!hosted||!db.family)return
- const f=db.family
- const requestedFrom=epoch
+ const f=db.family,requestedFrom=epoch
  syncChain=syncChain.then(async()=>{
-  if(f!==db.family)return
-  setCloudNote('正在同步词单…')
-  const owner=f.role==='parent'
+  if(f!==db.family||f.conflict)return
+  setCloudNote('正在同步词库…')
+  const owner=f.role==='parent',writing=owner&&!!f.dirty
   if(owner&&!f.ready){
    await requestCloud(f,'create',{reader:f.reader})
-   f.ready=true;save();if($('#familyBox'))showFamily()
+   f.ready=true;save()
   }
+  if(f!==db.family)return
+  if(owner&&!f.dirty&&!f.version){
+   const initial=await fetchLibrary(f)
+   if(f!==db.family)return
+   if(!initial.version&&!f.dirty){markLibrary();save()}
+   else if(!f.dirty)pendingBook=initial
+  }
+  if(owner&&f.dirty)await publishLibrary(f)
+  if(f!==db.family)return
   if(owner){
    for(const r of [...(db.imports||[])].reverse()){
     if(r.seq)continue
     const sent=await requestCloud(f,'put',{event:r.event,payload:await seal(f,r)})
+    if(f!==db.family)return
     r.seq=sent.seq;f.last=r.seq;save();if($('#importHistory'))drawHistory()
    }
   }
-  const result=await requestCloud(f,owner&&history?'history':'latest',{before})
-  const rows=await Promise.all(result.results.map(r=>unseal(f,r)))
-  if(db.family!==f)return
   if(owner&&history){
+   const result=await requestCloud(f,'history',{before})
+   const rows=await Promise.all(result.results.map(r=>unseal(f,r)))
+   if(f!==db.family)return
    db.imports??=[]
    for(const row of rows)if(!db.imports.some(r=>r.event===row.event))db.imports.push(row)
    db.imports.sort((a,b)=>(b.seq||Infinity)-(a.seq||Infinity))
    historyBefore=rows.length===12?rows.at(-1).seq:null
    save();drawHistory()
   }
-  const latest=rows[0]
-  if(!before&&latest&&((force&&requestedFrom===epoch)||latest.seq>(f.last||0))&&!db.imports?.some(r=>!r.seq)){
-   pendingBook=latest
-   if($('.reviewCard')&&!$('#bookPicker'))home(true)
+  if(!before&&!writing&&!f.dirty&&!pendingBook){
+   const snapshot=await fetchLibrary(f,f.version||0)
+   if(f!==db.family||f.dirty)return
+   if(snapshot.books)pendingBook=snapshot
+   else if(!snapshot.version&&!owner){
+    const {results}=await requestCloud(f,'latest')
+    if(results.length)pendingBook=await unseal(f,results[0])
+   }else if(force&&requestedFrom===epoch&&$('.reviewCard')&&!$('#bookPicker')){
+    const index=db.lists.findIndex(l=>l.bookId===f.assigned)
+    if(index>=0&&db.i!==index){db.i=index;tab=0;save();home(true)}
+   }
   }
-  setCloudNote(pendingBook?'新词单已收到，返回首页后更新':latest||f.last?'已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'已连接，等待家长设置词单')
+  if(f!==db.family||f.dirty)return
+  if(pendingBook&&$('.reviewCard')&&!$('#bookPicker'))home(true)
+  setCloudNote(pendingBook?'新词库已收到，回到首页后更新':!owner&&!f.version?'请家长在电脑上打开新版网页，同步全部词单':'已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}))
   if($('#familyBox'))showFamily()
- }).catch(()=>{setCloudNote(db.imports?.some(r=>!r.seq)?'已存本机，尚未上传。联网后自动重试。':'同步失败，继续使用本机词单。');if($('#familyBox'))showFamily()})
+ }).catch(e=>{
+  if(f!==db.family)return
+  if(e.message==='conflict'){f.conflict=true;save()}
+  setCloudNote(f.conflict?'词库有新版本，请到家庭同步中选择':e.message==='large'?'词库过大，尚未上传':f.dirty||db.imports?.some(r=>!r.seq)?'已存本机，联网后重试同步':'同步失败，继续使用本机词库')
+  if($('#familyBox'))showFamily()
+ })
  return syncChain
 }
 function familyLink(hash){
@@ -535,19 +655,20 @@ function familyLink(hash){
  if(db.family?.token===f.token){home();syncFamily(false,true);return}
  if(db.family?.role==='parent'&&db.family.reader===f.token)return notice('这是家长设备，请在孩子的设备打开')
  const connect=()=>{
-  page(back('家庭同步')+'<section class="panel"><h2>'+(child?'接收家长的词单':'恢复家长权限')+'</h2><p>仅打开来自自己家庭的链接。'+(db.family?'将替换当前连接，请先保管原恢复链接。':'')+'保留本机学习记录。</p><button id="connectFamily" class="btn">确认连接</button></section>')
+  page(back('家庭同步')+'<section class="panel"><h2>'+(child?'接收家长的全部词单':'恢复家长权限')+'</h2><p>仅打开来自自己家庭的链接。'+(db.family?'将替换当前连接，请先保管原恢复链接。':'')+'以家长的词单列表为准。未匹配的本机词单留在本机备份里，练习进度不会上传。</p><button id="connectFamily" class="btn">确认连接</button></section>')
   const btn=$('#connectFamily')
   btn.onclick=async()=>{
-   if(db.imports?.some(r=>!r.seq)&&db.family)return notice('请先同步本机待上传记录')
+   if(db.family&&(db.family.dirty||db.imports?.some(r=>!r.seq)))return notice('请先同步本机待上传记录')
    btn.disabled=true;btn.textContent='连接中…'
    try{
-    const data=await requestCloud(f,child?'latest':'history')
+    const snapshot=await fetchLibrary(f)
+    const data=child&&snapshot.books?{results:[]}:await requestCloud(f,child?'latest':'history')
     const rows=await Promise.all(data.results.map(r=>unseal(f,r)))
     if(!btn.isConnected)return
-    if(!rows.length)throw Error('empty')
+    if(!snapshot.books&&!rows.length)throw Error('empty')
     const nextDB={...db,family:f,imports:child?[]:rows}
     localStorage.setItem('bearV1',JSON.stringify(nextDB));db=nextDB
-    pendingBook=rows[0];cloudNote='家庭已连接';home();notice('已连接，词单已更新')
+    pendingBook=snapshot.books?snapshot:rows[0];cloudNote='家庭已连接';home();notice('已连接，词库已更新');if(!child&&!snapshot.books)syncFamily()
    }catch{btn.disabled=false;btn.textContent='重新连接';notice('未能连接，请检查链接、网络或确认家长已上传词单')}
   }
  }
@@ -562,6 +683,7 @@ function recordBook(a,name,manual=false){
  const old=db.i,oldTab=tab,exists=activateBook(a,name)
  const row={event:randomKey(),created:Date.now(),name:String(list().name).slice(0,200),...(manual?{words:a.map(({w,z})=>({w,z}))}:{link:canonical(a)})}
  ;(db.imports??=[]).unshift(row)
+ markLibrary()
  try{localStorage.setItem('bearV1',JSON.stringify(db))}
  catch{db.imports.shift();if(!exists)db.lists.shift();db.i=old;tab=oldTab;notice('空间不足，词单未保存');return}
  aiImport();notice(exists?'已切换到已有词单，保留了进度':'已导入 '+a.length+' 条，已设为当前词单')
@@ -582,7 +704,7 @@ function drawHistory(){
 }
 function aiImport(data=''){
  if(db.family?.role==='child'){
-  page(parentBack('家庭同步')+'<div id="familyBox"></div>');showFamily();syncFamily(false,true);return
+  familyPage();return
  }
  page(parentBack('AI 词单导入')+`<section class="panel quickBook">
  <h2>粘贴链接，自动导入</h2>
@@ -652,7 +774,8 @@ function receiveWords(){
 
 function parentHub(){
  const tools=[
- ['aiImport()',db.family?.role==='child'?'家庭同步':'AI 词单导入',db.family?.role==='child'?'接收家长的最新词单':'粘贴链接自动导入 · 家庭同步与记录'],
+ ['familyPage()','家庭同步',db.family?.role==='child'?'已配对 · 只接收词库':db.family?'家长设备 · 配对手机与同步状态':'连接手机 · 同步全部词单'],
+ ['aiImport()','AI 词单导入','粘贴链接自动导入 · 查看导入记录'],
  ['edit(false)','新建词单','拍照、选照片或手动输入'],
  ['shelf()','小学词库','五、六年级 · 选择主题加入单词本'],
  ['edit(true)','编辑当前词单',list().name],
@@ -660,15 +783,15 @@ function parentHub(){
  ['backup()','词单分享与备份','导出词单、备份进度或导入记录'],
  ['setCode()','家长码',parentCode()?'已开启 · 修改或关闭':'设置四位数字，限制孩子进入']
  ]
- page('<header><button onclick="home()">‹ 退出</button>录入单词<span class="tag">家长区</span></header><div class="parentMenu">'+tools.map(([fn,name,desc])=>'<button class="item" onclick="'+fn+'"><span class="word">'+name+'<small>'+esc(desc)+'</small></span><span class="link">›</span></button>').join('')+'</div>')
+ page('<header><button onclick="home()">‹ 退出</button>录入单词<span class="tag">家长区</span></header><div class="parentMenu">'+tools.filter(([fn])=>db.family?.role!=='child'||!['aiImport()','edit(false)','shelf()','edit(true)'].includes(fn)).map(([fn,name,desc])=>'<button class="item" onclick="'+fn+'"><span class="word">'+name+'<small>'+esc(desc)+'</small></span><span class="link">›</span></button>').join('')+'</div>')
 }
 
 function edit(old){
 page(parentBack(old?'编辑词单':'添加词单')+`<div class="panel"><div class="row"><button class="btn" onclick="$('#snap').click()">${cam} 拍照</button><button class="btn camera" onclick="$('#file').click()">从相册选择</button></div><input hidden type="file" id="snap" accept="image/*" capture="environment"><input hidden type="file" id="file" accept="image/*"><img id="photo"><p class="muted" id="msg">请拍清楚印刷体英文单词列，尽量避开例句。<br>照片仅在本机识别，也可以直接粘贴词表。</p><label>词单名称</label><input id="name" maxlength="28" value="${old?esc(list().name):new Date().toLocaleDateString('zh-CN')+' 老师布置的单词'}"><label>每行一条，词组保留空格，也可用逗号分隔多条</label><textarea lang="en" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="look after 照顾&#10;apple 苹果">${old?words().map(x=>esc(x.w+' '+x.z)).join('\n'):''}</textarea><p id="count"></p><button id="save" class="btn">保存词单</button>${old&&db.lists.length>1?'<button class="link" id="del">删除此词单</button>':''}</div>`)
 let area=$('textarea'),parse=()=>{let m=new Map;for(const {w,z} of entries(area.value))if(!m.has(w)||z)m.set(w,{s:0,...(old?words().find(x=>x.w===w):{}),w,z:z||dict[w]?.[1]||''});return [...m.values()]}
 area.oninput=()=>$('#count').textContent='去重后共 '+parse().length+' 个单词';area.oninput()
-$('#save').onclick=()=>{let a=parse();if(!a.length)return notice('请先录入英文单词');let obj={name:$('#name').value.trim()||'新词单',words:a};if(old){delete db.sessions?.[list().uid];db.lists[db.i]={...list(),...obj}}else{db.lists.unshift(obj);db.i=0}save();tab=0;home()}
-if($('#del'))$('#del').onclick=()=>{if(confirm('删除这个词单和它的练习进度？')){db.lists.splice(db.i,1);db.i=tab=0;save();home()}}
+$('#save').onclick=()=>{let a=parse();if(!a.length)return notice('请先录入英文单词');let obj={name:$('#name').value.trim()||'新词单',words:a};if(old){delete db.sessions?.[list().uid];db.lists[db.i]={...list(),...obj}}else{db.lists.unshift(obj);db.i=0}libraryChanged();tab=0;home()}
+if($('#del'))$('#del').onclick=()=>{if(confirm('删除这个词单？已连接的设备也会从列表中移除它。')){db.lists.splice(db.i,1);db.i=tab=0;libraryChanged();home()}}
 $('#snap').onchange=$('#file').onchange=async e=>{
 let f=e.target.files[0];if(!f)return
 let msg=$('#msg'),img=$('#photo'),url=URL.createObjectURL(f),worker,buttons=[$('#snap'),$('#file'),$('#save')];buttons.forEach(b=>b.disabled=true);img.src=url;msg.textContent='正在读取照片…'
@@ -780,7 +903,7 @@ function pack(i){
  page('<header><button onclick="shelf('+grade+')">‹ 词库</button>'+title+'</header><button class="btn" style="width:100%;margin-bottom:20px" id="join">'+(k<0?'设为当前词单，开始学习':'切换到这组词单')+'</button>'+a.map((x,j)=>`<div class="item"><span class="word">${x.w}<small>${x.z}</small></span><button class="sound" onclick="say(packs[${i}][2][${j}].w)">${speaker}</button></div>`).join(''))
  $('#join').onclick=()=>{
  if(k<0)db.lists.unshift({name:(grade===5?'五':'六')+'年级 · '+title,pack:i,words:a.map(x=>({...x,s:0}))})
- db.i=Math.max(k,0);tab=0;save();home();notice('已切换至 '+list().name)
+ db.i=Math.max(k,0);tab=0;libraryChanged();home();notice('已切换至 '+list().name)
  }
 }
 function uid(x){return x.uid??=(Date.now().toString(36)+Math.random().toString(36).slice(2))}
@@ -999,9 +1122,10 @@ if(typeof location!=='undefined'){window.addEventListener('hashchange',receiveWo
   if(db.imports?.length&&!db.family){db.family=newFamily();save()}
   syncFamily(false,true)
  }
- window.addEventListener('online',()=>syncFamily(!!$('#familyBox')))
+ window.addEventListener('online',()=>syncFamily(!!$('#importHistory')))
+ if(hosted)setInterval(()=>{if(!document.hidden&&db.family&&$('.reviewCard')&&!$('#bookPicker')&&!db.family.conflict)syncFamily()},60000)
  window.addEventListener('pageshow',e=>{if(e.persisted)syncFamily(false,true)})
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFamily(!!$('#familyBox'))})}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFamily(!!$('#importHistory'))})}
 let shownDay=day()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shownDay!==day()){shownDay=day();if($('.reviewCard'))home();else if($('#futureBtn'))plan()}})
 </script></html>
