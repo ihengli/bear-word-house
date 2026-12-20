@@ -319,10 +319,11 @@ function chooseBook(i){
  $('#switchBook').focus({preventScroll:true})
 }
 function home(keepPosition=false){
+ usePending()
 const ongoing=recover(list().uid),retry=ongoing?.phase==='retry',checking=ongoing&&ongoing.phase!=='learn'
 let a=words(),n=a.length,d=a.filter(x=>x.s===3).length
 page(`<header><div class="row">${logo}小熊单词屋</div><button class="btn camera" onclick="parentGate()">${cam}录入单词</button></header>
-<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt=""><span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组练完啦！':'今天一起背单词！'}</h1><small>已练习 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${ongoing?'继续学习':d===n?'再练一遍':a.some(x=>x.s)?'继续学习':'开始练习'} ${arrow}</button></section>
+${db.family?'<div id="homeCloud" style="font-size:13px;color:#795541;margin:0 0 10px" role="status">'+esc(cloudNote)+'</div>':''}<section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt=""><span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组练完啦！':'今天一起背单词！'}</h1><small>已练习 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${ongoing?'继续学习':d===n?'再练一遍':a.some(x=>x.s)?'继续学习':'开始练习'} ${arrow}</button></section>
 <div class="reviewCard"><button onclick="plan()" style="text-align:left;flex:1">今日复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">全部词单 · 查看计划与记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button></div>
 ${recover('review')?'<button class="btn" onclick="runReview()">继续上次复习与听写</button>':''}
 ${bookBar()}
@@ -406,9 +407,152 @@ function activateBook(a,name){
  db.i=Math.max(0,k);tab=0
  return k>=0
 }
-function recordBook(a,name){
+const familyAPI='https://bear-words-k72p9.ihengli.chatgpt.site/sync'
+const hosted=typeof location!=='undefined'&&location.origin==='https://ihengli.github.io'
+let syncChain=Promise.resolve(),cloudNote='',pendingBook=null,historyBefore=null
+const newFamily=()=>({token:randomKey(),reader:randomKey(),secret:randomKey(),role:'parent'})
+async function requestCloud(f,op,extra={}){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000)
+ try{
+  const response=await fetch(familyAPI,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({op,token:f.token,...extra}),signal:controller.signal})
+  if(!response.ok)throw Error('sync')
+  return await response.json()
+ }finally{clearTimeout(timeout)}
+}
+async function familyKey(f){
+ return crypto.subtle.importKey('raw',Uint8Array.from(f.secret.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['encrypt','decrypt'])
+}
+async function seal(f,r){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const bytes=new TextEncoder().encode(JSON.stringify({link:r.link,name:r.name,created:r.created,words:r.words}))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await familyKey(f),bytes)
+ let binary=''
+ for(const x of [...iv,...new Uint8Array(data)])binary+=String.fromCharCode(x)
+ return btoa(binary)
+}
+async function unseal(f,row){
+ const data=Uint8Array.from(atob(row.payload),c=>c.charCodeAt(0))
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await familyKey(f),data.slice(12))
+ const {link,name,words,created}=JSON.parse(new TextDecoder().decode(plain))
+ const a=words||readImport(link)
+ if(typeof name!=='string'||name.length>200||!Array.isArray(a)||!a.length||a.length>500||!a.every(x=>typeof x.w==='string'&&/^[a-z]+(?:[' -][a-z]+)*$/.test(x.w)&&typeof x.z==='string'))throw Error('invalid book')
+ return {seq:row.seq,event:row.event,created:created||row.created,name,link,words}
+}
+function pairURL(admin){
+ const f=db.family
+ return bookUrl+(admin?'#restoreFamily='+f.token+'.'+f.reader:'#pair='+f.reader)+'.'+f.secret
+}
+function setCloudNote(msg){
+ cloudNote=msg
+ if($('#inlineSync'))$('#inlineSync').textContent=msg
+ if($('#syncNote'))$('#syncNote').textContent=msg
+ if($('#homeCloud'))$('#homeCloud').textContent=msg
+}
+function showFamily(){
+ const box=$('#familyBox'),f=db.family
+ if(!box)return
+ box.innerHTML='<section class="panel quickBook"><h2>家庭同步</h2><p class="muted" role="status" id="syncNote"></p>'+
+ (!hosted?'<p>请在小熊单词屋正式网页使用云同步。</p>':f?.role==='child'?'<p>这台设备只接收家长的最新词单。</p>':'<button class="btn camera" id="assignBook">同步当前词单给孩子</button>'+
+ (f?.ready?'<button class="btn" id="copyChild">复制孩子配对链接</button><p class="muted">在孩子常用的浏览器打开一次。持有链接的人可读取最新词单，请勿公开。</p><details><summary>换手机或备份家庭密钥</summary><p>请私下保存家长恢复链接。它能读取历史、修改词单，切勿发给孩子。清除浏览器数据后需要它找回家庭。</p><button class="btn camera" id="copyOwner">复制家长恢复链接</button></details>':'<p class="muted">首次导入后自动建立家庭。只同步词单和导入记录，学习进度留在本机。已有家庭请先打开家长恢复链接。</p>'))+
+ (f?'<button class="btn camera" id="retrySync">重新同步</button>':'')+'</section>'
+ setCloudNote(cloudNote||(!hosted?'本机模式':!f?'等待首次导入':f.ready?'家庭已连接':'等待同步'))
+ if($('#retrySync'))$('#retrySync').onclick=()=>syncFamily(true,true)
+ if($('#copyChild'))$('#copyChild').onclick=()=>copyBear(pairURL(false))
+ if($('#copyOwner'))$('#copyOwner').onclick=()=>{if(confirm('恢复链接拥有家长权限。请保存到私人位置，确定复制吗？'))copyBear(pairURL(true))}
+ if($('#assignBook')){
+  $('#assignBook').textContent='同步「'+list().name+'」给孩子'
+  $('#assignBook').style.cssText='white-space:normal;overflow-wrap:anywhere;height:auto;min-height:46px'
+  $('#assignBook').onclick=()=>{
+  const a=words().map(({w,z})=>({w,z}))
+  if(a.length>500||JSON.stringify(a).length>20000)return notice('词单太大，请拆分后同步')
+  recordBook(a,list().name,true)
+  }
+ }
+}
+function usePending(){
+ const r=pendingBook
+ if(!r)return
+ pendingBook=null
+ const a=r.words||readImport(r.link)
+ if(a){
+  const same=list().words.length===a.length&&list().words.every((x,i)=>a[i].w===x.w&&a[i].z===x.z)
+  if(!same)activateBook(a,r.name)
+  db.family.last=r.seq;cloudNote='已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});save()
+ }
+}
+function syncFamily(history=false,force=false,before=null){
+ if(!hosted||!db.family)return
+ const f=db.family
+ const requestedFrom=epoch
+ syncChain=syncChain.then(async()=>{
+  if(f!==db.family)return
+  setCloudNote('正在同步词单…')
+  const owner=f.role==='parent'
+  if(owner&&!f.ready){
+   await requestCloud(f,'create',{reader:f.reader})
+   f.ready=true;save();if($('#familyBox'))showFamily()
+  }
+  if(owner){
+   for(const r of [...(db.imports||[])].reverse()){
+    if(r.seq)continue
+    const sent=await requestCloud(f,'put',{event:r.event,payload:await seal(f,r)})
+    r.seq=sent.seq;f.last=r.seq;save();if($('#importHistory'))drawHistory()
+   }
+  }
+  const result=await requestCloud(f,owner&&history?'history':'latest',{before})
+  const rows=await Promise.all(result.results.map(r=>unseal(f,r)))
+  if(db.family!==f)return
+  if(owner&&history){
+   db.imports??=[]
+   for(const row of rows)if(!db.imports.some(r=>r.event===row.event))db.imports.push(row)
+   db.imports.sort((a,b)=>(b.seq||Infinity)-(a.seq||Infinity))
+   historyBefore=rows.length===12?rows.at(-1).seq:null
+   save();drawHistory()
+  }
+  const latest=rows[0]
+  if(!before&&latest&&((force&&requestedFrom===epoch)||latest.seq>(f.last||0))&&!db.imports?.some(r=>!r.seq)){
+   pendingBook=latest
+   if($('.reviewCard')&&!$('#bookPicker'))home(true)
+  }
+  setCloudNote(pendingBook?'新词单已收到，返回首页后更新':latest||f.last?'已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'已连接，等待家长设置词单')
+  if($('#familyBox'))showFamily()
+ }).catch(()=>{setCloudNote(db.imports?.some(r=>!r.seq)?'已存本机，尚未上传。联网后自动重试。':'同步失败，继续使用本机词单。');if($('#familyBox'))showFamily()})
+ return syncChain
+}
+function familyLink(hash){
+ const child=hash.match(/^#pair=([a-f0-9]{64})\.([a-f0-9]{64})$/)
+ const parent=hash.match(/^#restoreFamily=([a-f0-9]{64})\.([a-f0-9]{64})\.([a-f0-9]{64})$/)
+ if(!hosted||(!child&&!parent))return notice('配对链接无效，请重新复制')
+ const f=child?{role:'child',token:child[1],secret:child[2],ready:true}:{role:'parent',token:parent[1],reader:parent[2],secret:parent[3],ready:true}
+ if(db.family?.token===f.token){home();syncFamily(false,true);return}
+ if(db.family?.role==='parent'&&db.family.reader===f.token)return notice('这是家长设备，请在孩子的设备打开')
+ const connect=()=>{
+  page(back('家庭同步')+'<section class="panel"><h2>'+(child?'接收家长的词单':'恢复家长权限')+'</h2><p>仅打开来自自己家庭的链接。'+(db.family?'将替换当前连接，请先保管原恢复链接。':'')+'保留本机学习记录。</p><button id="connectFamily" class="btn">确认连接</button></section>')
+  const btn=$('#connectFamily')
+  btn.onclick=async()=>{
+   if(db.imports?.some(r=>!r.seq)&&db.family)return notice('请先同步本机待上传记录')
+   btn.disabled=true;btn.textContent='连接中…'
+   try{
+    const data=await requestCloud(f,child?'latest':'history')
+    const rows=await Promise.all(data.results.map(r=>unseal(f,r)))
+    if(!btn.isConnected)return
+    if(!rows.length)throw Error('empty')
+    const nextDB={...db,family:f,imports:child?[]:rows}
+    localStorage.setItem('bearV1',JSON.stringify(nextDB));db=nextDB
+    pendingBook=rows[0];cloudNote='家庭已连接';home();notice('已连接，词单已更新')
+   }catch{btn.disabled=false;btn.textContent='重新连接';notice('未能连接，请检查链接、网络或确认家长已上传词单')}
+  }
+ }
+ if(db.family||parent)parentGate(connect);else connect()
+}
+
+function recordBook(a,name,manual=false){
+ if(db.family?.role==='child')return notice('请在家长设备导入')
+ if(hosted&&!db.family)db.family=newFamily()
+ pendingBook=null
+
  const old=db.i,oldTab=tab,exists=activateBook(a,name)
- const row={event:randomKey(),created:Date.now(),name:list().name,link:canonical(a)}
+ const row={event:randomKey(),created:Date.now(),name:String(list().name).slice(0,200),...(manual?{words:a.map(({w,z})=>({w,z}))}:{link:canonical(a)})}
  ;(db.imports??=[]).unshift(row)
  try{localStorage.setItem('bearV1',JSON.stringify(db))}
  catch{db.imports.shift();if(!exists)db.lists.shift();db.i=old;tab=oldTab;notice('空间不足，词单未保存');return}
@@ -418,20 +562,27 @@ function recordBook(a,name){
 function drawHistory(){
  const box=$('#importHistory')
  if(!box)return
- box.innerHTML=(db.imports||[]).map((r,i)=>'<div class="logBook"><b>'+esc(r.name)+'</b><small>'+new Date(r.created).toLocaleString('zh-CN',{hour12:false})+' · '+r.link.split('!').length+' 条</small><div><button data-copy="'+i+'">复制链接</button><button data-open="'+i+'">设为当前</button></div></div>').join('')||'<p class="muted">导入后，可以在这里找回词单链接。</p>'
+ box.innerHTML=(db.imports||[]).map((r,i)=>'<div class="logBook"><b>'+esc(r.name)+'</b><small>'+new Date(r.created).toLocaleString('zh-CN',{hour12:false})+' · '+(r.words?.length||r.link.split('!').length)+' 条 · '+(r.seq?'云端已保存':'本机')+'</small><div>'+(r.link?'<button data-copy="'+i+'">复制链接</button>':'')+'<button data-open="'+i+'">设为当前</button></div></div>').join('')||'<p class="muted">导入后，可以在这里找回词单链接。</p>'
+ const more=$('#moreLog')
+ more.innerHTML=historyBefore?'<button>查看更早记录</button>':''
+ more.onclick=()=>{if(historyBefore)syncFamily(true,false,historyBefore)}
  box.onclick=e=>{
   const {copy,open}=e.target.dataset
   if(copy!=null)return copyBear(db.imports[copy].link)
-  if(open!=null){const r=db.imports[open],a=readImport(r.link);if(a)recordBook(a,r.name)}
+  if(open!=null){const r=db.imports[open],a=r.words||readImport(r.link);if(a)recordBook(a,r.name,!!r.words)}
  }
 }
 function aiImport(data=''){
+ if(db.family?.role==='child'){
+  page(parentBack('家庭同步')+'<div id="familyBox"></div>');showFamily();syncFamily(false,true);return
+ }
  page(parentBack('AI 词单导入')+`<section class="panel quickBook">
  <h2>粘贴链接，自动导入</h2>
  <p class="muted">粘贴 AI 返回的小熊词单链接，导入后孩子就能开始练习。</p>
  <form id="quickForm"><label for="quickName">词单名称（选填）</label><input id="quickName" maxlength="50" placeholder="例如 五年级 · 第三单元">
  <label for="quickLink">词单链接</label><input id="quickLink" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://ihengli.github.io/…#words=…">
  <p id="linkError" role="alert"></p><button class="btn" id="quickGo">粘贴并导入</button></form>
+ ${db.imports?.length?'<div style="border-radius:16px;background:#fff6d8;padding:12px;margin-bottom:12px;overflow-wrap:anywhere"><b>最近导入<br>'+esc(db.imports[0].name)+'</b><small style="display:block;margin-top:6px;color:#774b21" id="inlineSync"></small></div>':''}
  <details><summary>怎样让 AI 生成链接？</summary><p class="muted">遮住姓名和班级，把照片和提示词一起发给 ChatGPT、豆包或 WorkBuddy，再复制它生成的链接。</p><button class="btn camera" id="copyPrompt">复制 AI 提示词</button></details>
  <details><summary>没有链接？用文字导入</summary>
  <textarea id="aiText" placeholder="look after 照顾&#10;get up 起床" style="min-height:108px"></textarea>
@@ -439,12 +590,16 @@ function aiImport(data=''){
  </section><div id="familyBox"></div><section class="panel quickBook"><h2>导入记录</h2><div id="importHistory"></div><div id="moreLog"></div></section><button class="btn" style="width:100%;margin-top:16px" onclick="home()">返回学习首页</button>`)
  const field=$('#quickLink'),err=$('#linkError'),go=$('#quickGo'),area=$('#aiText')
  function accept(a){
-  const now=new Date(),name=$('#quickName').value.trim()||'课堂词单 · '+now.toLocaleDateString('zh-CN')+' '+now.toTimeString().slice(0,5)
+  const now=new Date(),name=$('#quickName').value.trim()||'课堂词单 · '+(now.getMonth()+1)+'月'+now.getDate()+'日 '+now.toTimeString().slice(0,5)
   recordBook(a,name)
  }
  function importNow(){
-  const a=readImport(field.value)
-  if(!a){err.textContent='链接不完整或格式有误，请复制完整的小熊词单链接。也可以用文字导入。';return}
+  const input=field.value.trim()
+  if(input.startsWith(bookUrl+'#pair=')||input.startsWith(bookUrl+'#restoreFamily=')){
+   field.value='';familyLink(input.slice(bookUrl.length));return
+  }
+  const a=readImport(input)
+  if(!a||canonical(a).length>64000){err.textContent='链接不完整或格式有误，请复制完整的小熊词单链接。也可以用文字导入。';return}
   accept(a)
  }
  $('#quickForm').onsubmit=async e=>{
@@ -455,9 +610,12 @@ function aiImport(data=''){
   }
   importNow()
  }
+ let previousInput=''
  field.oninput=e=>{
+  const bulk=field.value.length-previousInput.length>6
+  previousInput=field.value
   go.textContent=field.value?'导入词单':'粘贴并导入';err.textContent=''
-  if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'||(e.data?.length>10&&readImport(field.value)))importNow()
+  if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'||((bulk||e.data?.length>6)&&readImport(field.value)))importNow()
  }
  $('#copyPrompt').onclick=()=>copyBear(aiPrompt)
  function parseText(){
@@ -470,19 +628,23 @@ function aiImport(data=''){
  area.oninput=parseText;parseText()
  $('#aiLink').onclick=()=>{const a=parseText();if(a.length)copyBear(canonical(a))}
  $('#aiSave').onclick=()=>{const a=parseText();if(a.length)accept(a)}
- drawHistory()
- if(data){field.value=data;importNow()}
+ drawHistory();showFamily()
+ if(data){field.value=data;go.textContent='导入词单';importNow()}else syncFamily(true)
 }
 function receiveWords(){
  const data=location.hash
- if(!data.startsWith('#words='))return
+ if(/^#(pair|restoreFamily)=/.test(data)){
+  history.replaceState(null,'',location.pathname+location.search)
+  familyLink(data);return true
+ }
+ if(!data.startsWith('#words='))return false
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
- parentGate(()=>aiImport(data))
+ parentGate(()=>aiImport(data));return true
 }
 
 function parentHub(){
  const tools=[
- ['aiImport()','AI 词单导入','粘贴链接自动导入 · 查看导入记录'],
+ ['aiImport()',db.family?.role==='child'?'家庭同步':'AI 词单导入',db.family?.role==='child'?'接收家长的最新词单':'粘贴链接自动导入 · 家庭同步与记录'],
  ['edit(false)','新建词单','拍照、选照片或手动输入'],
  ['shelf()','小学词库','五、六年级 · 选择主题加入单词本'],
  ['edit(true)','编辑当前词单',list().name],
@@ -824,7 +986,14 @@ rec.start();b.disabled=false;b.textContent='结束录音';b.onclick=()=>{if(rec.
 }catch{stream?.getTracks().forEach(t=>t.stop());b.disabled=m.disabled=false;notice('无法录音，请允许麦克风权限或请家长听读')}}
 migrate()
 home()
-if(typeof location!=='undefined'){window.addEventListener('hashchange',receiveWords);receiveWords()}
+if(typeof location!=='undefined'){window.addEventListener('hashchange',receiveWords)
+ if(!receiveWords()&&hosted){
+  if(db.imports?.length&&!db.family){db.family=newFamily();save()}
+  syncFamily(false,true)
+ }
+ window.addEventListener('online',()=>syncFamily(!!$('#familyBox')))
+ window.addEventListener('pageshow',e=>{if(e.persisted)syncFamily(false,true)})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFamily(!!$('#familyBox'))})}
 let shownDay=day()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shownDay!==day()){shownDay=day();if($('.reviewCard'))home();else if($('#futureBtn'))plan()}})
 </script></html>
