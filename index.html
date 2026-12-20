@@ -426,8 +426,11 @@ async function requestCloud(f,op,extra={}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000)
  try{
   const response=await fetch(familyAPI,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({op,token:f.token,...extra}),signal:controller.signal})
-  if(!response.ok)throw Error(response.status===409?'conflict':'sync')
-  return await response.json()
+  if(!response.ok)throw Error(response.status===409?'conflict':'http'+response.status)
+  try{return await response.json()}catch{throw Error('response')}
+ }catch(e){
+  if(e.name==='AbortError'||e.name==='TypeError')throw Error('network')
+  throw e
  }finally{clearTimeout(timeout)}
 }
 async function familyKey(f){
@@ -444,6 +447,7 @@ async function encryptData(f,value){
 }
 async function decryptData(f,row){
  const data=Uint8Array.from(atob(row.payload),c=>c.charCodeAt(0))
+ if(!crypto.subtle)throw Error('unsupported')
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},await familyKey(f),data.slice(12))
  return JSON.parse(new TextDecoder().decode(plain))
 }
@@ -486,13 +490,20 @@ function showFamily(){
  '<p style="overflow-wrap:anywhere">共 '+db.lists.length+' 本 · 家长指定「'+esc(assigned.name)+'」</p>'+
  (child?'<p class="muted">打开网页自动接收全部词单。你可以在本机切换练习。</p>':
  '<p class="muted">新增、编辑、删除和切换词单都会自动同步给孩子。</p>'+
- (ready?'<button class="btn" id="copyChild">复制孩子配对链接</button><p class="muted">用孩子的常用浏览器打开一次即可。持有链接的人可以读取全部家庭词单，请勿公开。</p><details><summary>备份家长恢复链接</summary><p>恢复链接可修改词库和查看导入记录，请单独保管，不要发给孩子。</p><button class="btn camera" id="copyOwner">复制家长恢复链接</button></details>':''))+
+ (ready?'<button class="btn" id="copyChild">复制孩子配对链接</button><p class="muted">用孩子的常用浏览器打开一次即可。持有链接的人可以读取全部家庭词单，请勿公开。</p><button class="btn camera" id="offlineExport">下载加密词库</button><p class="muted">手机无法连接时，把文件发到手机，在配对页导入。文件不含练习记录。</p><details><summary>备份家长恢复链接</summary><p>恢复链接可修改词库和查看导入记录，请单独保管，不要发给孩子。</p><button class="btn camera" id="copyOwner">复制家长恢复链接</button></details>':''))+
  (f.conflict?'<p>其他家长设备也更新了词库，请选择要保留的版本。未选版本会在本机留存备份。</p><button id="useRemote" class="btn">使用云端词库</button><button id="useLocal" class="btn camera">使用本机词库</button>':'<button class="btn camera" id="retrySync">重新同步</button>')}
  <small>学习进度、错词和复习日期仅保存在各自设备。</small>
  </section>`
  setCloudNote(cloudNote||(!hosted?'本机模式':!f?'尚未配对':f.conflict?'有两个版本待选择':f.dirty?'待上传':ready?'家庭已连接':'正在连接'))
  if($('#assignBook'))$('#assignBook').onclick=()=>{libraryChanged();showFamily()}
  if($('#retrySync'))$('#retrySync').onclick=()=>syncFamily(!!$('#importHistory'),true)
+ if($('#offlineExport'))$('#offlineExport').onclick=async()=>{
+  try{
+   if(f.dirty||f.conflict)return notice('请先完成同步，再下载词库')
+   const payload=await encryptData(f,{...vocabulary(f),version:f.version,reader:f.reader})
+   download({type:'bear-library-v1',payload},'小熊加密词库-'+day())
+  }catch{notice('无法生成文件，请使用系统浏览器重试')}
+ }
  if($('#copyChild'))$('#copyChild').onclick=()=>copyBear(pairURL(false))
  if($('#copyOwner'))$('#copyOwner').onclick=()=>{if(confirm('恢复链接拥有家长权限。请保存到私人位置，确定复制吗？'))copyBear(pairURL(true))}
  if($('#useLocal'))$('#useLocal').onclick=()=>resolveLibrary(true)
@@ -558,6 +569,9 @@ function usePending(){
 async function fetchLibrary(f,version=0){
  const row=await requestCloud(f,'library',{version})
  if(!row.payload)return row
+ return decodeLibrary(f,row)
+}
+async function decodeLibrary(f,row){
  const data=await decryptData(f,row)
  if(!Array.isArray(data.books)||!data.books.length||new Set(data.books.map(b=>b.id)).size!==data.books.length||
  !data.books.some(b=>b.id===data.assigned)||!data.books.every(b=>/^[a-f0-9]{64}$/.test(b.id)&&typeof b.name==='string'&&Array.isArray(b.words)&&b.words.length&&b.words.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&/^[a-z]+(?:[' -][a-z]+)*$/.test(x[0])&&typeof x[1]==='string')))throw Error('bad data')
@@ -647,6 +661,29 @@ function syncFamily(history=false,force=false,before=null){
  })
  return syncChain
 }
+function pairIssue(e){
+ if(e.name==='QuotaExceededError'||e.name==='SecurityError')return '浏览器无法保存词库。请检查可用空间和网站存储权限，保留现有学习数据。'
+ if(e.name==='OperationError')return '无法解密词库。请从同一台家长电脑重新复制完整链接，并确认文件来自同一家庭。'
+ return ({
+  network:'手机未能访问同步服务。请用 Safari 或 Chrome 打开，切换 Wi-Fi 或移动网络后重试。',
+  http403:'家庭验证未通过。请在电脑的家庭同步页重新复制配对链接。',
+  http429:'连接次数较多，请稍后再试。',
+  unsupported:'这个浏览器不支持解密，请用新版 Safari 或 Chrome 打开。',
+  empty:'云端还没有词单。请在电脑的家庭同步页点击「重新同步」。',
+  'bad data':'词库格式异常。请在电脑检查词单后重新同步。',
+  file:'文件不匹配。请使用这台家长电脑下载的加密词库。',
+  response:'网络返回了非词库内容，请换个网络后重试。'
+ })[e.message]||(/^http[0-9]{3}$/.test(e.message)?'同步服务暂时不可用（'+e.message.slice(4)+'），请稍后重试。':'词库读取失败，请重新打开配对链接。')
+}
+async function offlineLibrary(f,file){
+ if(file.size>2000000)throw Error('file')
+ let row
+ try{row=JSON.parse(await file.text())}catch{throw Error('file')}
+ if(row?.type!=='bear-library-v1'||typeof row.payload!=='string')throw Error('file')
+ const data=await decryptData(f,row)
+ if(data.reader!==f.token||!Number.isSafeInteger(data.version)||data.version<1)throw Error('file')
+ return decodeLibrary(f,{payload:row.payload,version:data.version})
+}
 function familyLink(hash){
  const child=hash.match(/^#pair=([a-f0-9]{64})\.([a-f0-9]{64})$/)
  const parent=hash.match(/^#restoreFamily=([a-f0-9]{64})\.([a-f0-9]{64})\.([a-f0-9]{64})$/)
@@ -655,21 +692,38 @@ function familyLink(hash){
  if(db.family?.token===f.token){home();syncFamily(false,true);return}
  if(db.family?.role==='parent'&&db.family.reader===f.token)return notice('这是家长设备，请在孩子的设备打开')
  const connect=()=>{
-  page(back('家庭同步')+'<section class="panel"><h2>'+(child?'接收家长的全部词单':'恢复家长权限')+'</h2><p>仅打开来自自己家庭的链接。'+(db.family?'将替换当前连接，请先保管原恢复链接。':'')+'以家长的词单列表为准。未匹配的本机词单留在本机备份里，练习进度不会上传。</p><button id="connectFamily" class="btn">确认连接</button></section>')
+  page(back('家庭同步')+'<section class="panel"><h2>'+(child?'接收家长的全部词单':'恢复家长权限')+'</h2><p>仅打开来自自己家庭的链接。'+(db.family?'将替换当前连接，请先保管原恢复链接。':'')+'以家长的词单列表为准。未匹配的本机词单留在本机备份里，练习进度不会上传。</p><button id="connectFamily" class="btn">确认连接</button><p id="pairIssue" role="alert" style="color:#a13223;line-height:1.6"></p>'+(child?'<button class="btn camera" id="fromFile">导入加密词库</button><input id="pairFile" type="file" accept=".json,application/json" hidden><p class="muted">无法连接时，在电脑「家庭同步」下载加密词库，发到手机后在这里选择。联网后自动检查更新。</p>':'')+'</section>')
   const btn=$('#connectFamily')
-  btn.onclick=async()=>{
+  const receive=async file=>{
+   if(btn.disabled)return
    if(db.family&&(db.family.dirty||db.imports?.some(r=>!r.seq)))return notice('请先同步本机待上传记录')
-   btn.disabled=true;btn.textContent='连接中…'
+   $('#pairIssue').textContent=''
+   btn.disabled=true;btn.textContent=file?'读取中…':'连接中…'
    try{
-    const snapshot=await fetchLibrary(f)
+    const snapshot=file?await offlineLibrary(f,file):await fetchLibrary(f)
     const data=child&&snapshot.books?{results:[]}:await requestCloud(f,child?'latest':'history')
     const rows=await Promise.all(data.results.map(r=>unseal(f,r)))
     if(!btn.isConnected)return
     if(!snapshot.books&&!rows.length)throw Error('empty')
     const nextDB={...db,family:f,imports:child?[]:rows}
-    localStorage.setItem('bearV1',JSON.stringify(nextDB));db=nextDB
-    pendingBook=snapshot.books?snapshot:rows[0];cloudNote='家庭已连接';home();notice('已连接，词库已更新');if(!child&&!snapshot.books)syncFamily()
-   }catch{btn.disabled=false;btn.textContent='重新连接';notice('未能连接，请检查链接、网络或确认家长已上传词单')}
+    const prev=db,oldTab=tab
+    try{
+     db=nextDB
+     if(snapshot.books)mergeLibrary(snapshot)
+     else{activateBook(rows[0].words||readImport(rows[0].link),rows[0].name);f.last=rows[0].seq}
+     localStorage.setItem('bearV1',JSON.stringify(db))
+    }catch(e){db=prev;tab=oldTab;throw e}
+    pendingBook=null;cloudNote=file?'已导入加密词库 · 等待联网更新':'家庭已连接'
+    home();notice(file?'已导入，可以开始练习':'已连接，词库已更新');if(!child&&!snapshot.books)syncFamily()
+   }catch(e){
+    if(!btn.isConnected)return
+    btn.disabled=false;btn.textContent='重新连接';$('#pairIssue').textContent=pairIssue(e)
+   }
+  }
+  btn.onclick=()=>receive(null)
+  if(child){
+   $('#fromFile').onclick=()=>$('#pairFile').click()
+   $('#pairFile').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)return receive(file)}
   }
  }
  if(db.family||parent)parentGate(connect);else connect()
