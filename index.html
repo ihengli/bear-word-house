@@ -43,6 +43,33 @@
 .verdict.help .btn{background:#ffda69;color:#483523;box-shadow:0 4px #e5ae3c}
 @media(max-height:720px){.panel:has(#keys){margin-top:0}.panel:has(#keys) .pic{display:none}#keys button{line-height:38px}#slots{margin:13px 0}.verdict{margin-top:10px;padding:12px}.panel:has(#keys) h1{margin-top:0}}
 .parentMenu .item{width:100%;padding:17px;text-align:left}.parentMenu .word{font-size:17px}.parentMenu small{line-height:1.5}.parentMenu .link{font-size:24px}.parentMenu .item:first-child{background:#ffedb5;border-color:#ffdf84}.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;background-image:linear-gradient(#ffbe3b,#ffbe3b);background-repeat:no-repeat;background-size:0 100%}.hold.holding{background-size:100% 100%;transition:background-size 2s linear}
+.booksHead{margin:26px 0 12px}
+.booksHead small{font-weight:600;color:#796455}
+.bookRow{display:flex;width:100%;align-items:center;text-align:left;gap:12px;background:#fff;border:1px solid #ecdfcf;border-radius:18px;padding:12px 14px;min-height:64px}
+.bookName{min-width:0;flex:1;font-size:17px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.bookIcon{flex:none;width:38px;height:38px;padding:8px;background:#fff1c3;border-radius:12px;color:#995211}
+.bookChange{display:flex;align-items:center;gap:5px;color:#75400e;background:#ffeaad;padding:8px 12px;border-radius:12px;font-size:14px}
+.bookChange:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.bookTabs{background:#f4ede2;border-radius:16px;padding:4px;gap:3px;margin:12px 0 16px}
+.bookTabs button{flex:1;min-height:44px;padding:6px 0;background:none;border-radius:13px;color:#725d4f;font-size:clamp(13px,3.65vw,15px);font-variant-numeric:tabular-nums}
+.bookTabs button.on{background:#ffdf80;color:#482f1d;box-shadow:0 2px 3px #76481212}
+body:has(#bookPicker[open]){overflow:hidden}
+#bookPicker{color:inherit;background:#fffbf3;width:min(480px,100%);max-width:100%;border:0;border-radius:26px;padding:0;max-height:80vh;max-height:80dvh;box-shadow:0 12px 48px #38201030}
+#bookPicker[open]{display:flex;flex-direction:column}
+#bookPicker::backdrop{background:#2c190c66}
+.pickerHead{padding:12px 16px 10px 20px}
+.pickerHead button{width:44px;height:44px;border-radius:50%;background:#f4ede2;font:26px system-ui}
+#findBook{margin:0 16px 12px;width:calc(100% - 32px)}
+#bookPicker:has(#findBook){height:80vh;height:80dvh}
+#bookOptions{grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;padding:2px 16px max(20px,env(safe-area-inset-bottom));display:grid;gap:10px}
+#bookOptions .bookRow{border:2px solid #f0e6d9}
+#bookOptions [aria-current=true]{background:#fff5ce;border-color:#f5be43}
+#bookOptions small{display:block;font-size:13px;font-weight:500;color:#795e4b;margin-top:4px}
+.bookTick{display:grid;place-items:center;flex:none;border-radius:50%;width:26px;height:26px;background:#ffda67}
+@media(max-width:600px){
+ #bookPicker{margin:auto auto 0;border-radius:24px 24px 0 0}
+ .bookRow{gap:10px;padding:11px 12px}
+}
 </style><main></main><div hidden id="toast" role="status"></div><script>const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const svg=(d,n=22)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
 const cam=svg('<path d="M5 6h2l2-3h6l2 3h3q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 3-2Z"/><circle cx="12" cy="13" r="4"/>',20),speaker=svg('<path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>'),arrow=svg('<path d="M4 12h16m-7-7 7 7-7 7"/>',19),logo=svg('<g fill="#ffb356" stroke="#573121" stroke-width="1.4"><circle cx="5" cy="6" r="3.5"/><circle cx="19" cy="6" r="3.5"/><path d="M1.5 14C1.5 0 22.5 0 22.5 14C22.5 24 1.5 24 1.5 14Z"/></g><ellipse cx="12" cy="16" rx="5" ry="3.7" fill="#ffedce" stroke="none"/><path d="M7.5 12v.5m9-.5v.5m-5 2h1"/>',36)
@@ -51,7 +78,7 @@ for(let pair of 'apple 苹果🍎 banana 香蕉🍌 orange 橙子🍊 grape 葡�
 let stored;try{stored=JSON.parse(localStorage.getItem('bearV1'))}catch{};let db=stored||{i:0,lists:[{name:'水果乐园 · 示例',words:Object.keys(dict).slice(0,8).map(w=>({w,z:dict[w][1],s:0}))}]}
 let tab=0,timer,epoch=0,cleanup=()=>{},queue,current,review,attempt,wrong
 const list=()=>db.lists[db.i],words=()=>list().words,save=()=>{try{localStorage.setItem('bearV1',JSON.stringify(db))}catch{notice('浏览器无法保存，请检查存储设置')}},notice=t=>{clearTimeout(timer);$('#toast').hidden=false;$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').hidden=true,3400)}
-function page(html){epoch++;cleanup();cleanup=()=>{};stopVoice();$('main').innerHTML=html;scrollTo(0,0)}
+function page(html,keepPosition=false){epoch++;cleanup();cleanup=()=>{};stopVoice();$('main').innerHTML=html;if(keepPosition!==true)scrollTo(0,0)}
 function pic(w){return '<div class="pic" style="background:'+['#ffebe7','#fff5cd','#ffefdb','#f2ebff','#ffeaf2','#e8f4ff'][Math.max(0,Object.keys(dict).indexOf(w))%6]+'">'+(dict[w]?.[0]||w[0].toUpperCase())+'</div>'}
 const synth=window.speechSynthesis
 let selectedVoice='',voiceRun=0,previewAudio,activeSpeech,clipDB
@@ -236,16 +263,60 @@ function backup(){
  }
 }
 
-function home(){
+const bookIcon='<svg class="bookIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>'
+function bookBar(){
+ const many=db.lists.length>1
+ const title=bookIcon+'<span class="bookName">'+esc(list().name)+'</span>'
+ return '<div class="between booksHead"><h2>我的单词本</h2><small>共 '+db.lists.length+' 本</small></div>'+
+ (many?'<button class="bookRow" id="switchBook" aria-haspopup="dialog" onclick="openBooks()">'+title+'<span class="bookChange">切换</span></button>':'<div class="bookRow">'+title+'</div>')
+}
+function openBooks(){
+ const dialog=document.createElement('dialog')
+ dialog.id='bookPicker';dialog.setAttribute('aria-labelledby','pickerTitle')
+ dialog.innerHTML='<div class="between pickerHead"><h2 id="pickerTitle">切换单词本</h2><button autofocus aria-label="关闭">×</button></div>'+
+ (db.lists.length>5?'<input type="search" id="findBook" aria-label="搜索单词本" placeholder="搜索单词本名称">':'')+'<div id="bookOptions"></div>'
+ $('main').append(dialog)
+ const options=$('#bookOptions'),search=$('#findBook')
+ function render(){
+  const q=search?.value.trim().toLowerCase()||''
+  options.innerHTML=db.lists.map((l,i)=>{
+   if(!l.name.toLowerCase().includes(q))return ''
+   const current=i===db.i
+   return '<button class="bookRow" data-book="'+i+'" aria-current="'+current+'">'+bookIcon+'<span class="bookName">'+esc(l.name)+'<small>已练习 '+l.words.filter(x=>x.s===3).length+' / '+l.words.length+' 个</small></span>'+(current?'<span class="bookTick" aria-label="当前单词本">✓</span>':'')+'</button>'
+  }).join('')||'<p class="muted">没有找到，换个名称试试</p>'
+  options.scrollTop=0
+ }
+ if(search)search.oninput=render
+ dialog.onclose=()=>dialog.remove()
+ dialog.querySelector('button').onclick=()=>dialog.close()
+ dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+ }
+ options.onclick=e=>{
+  const row=e.target.closest('[data-book]')
+  if(!row)return
+  dialog.close();chooseBook(Number(row.dataset.book))
+ }
+ render();dialog.showModal()
+ options.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
+}
+function chooseBook(i){
+ if(!db.lists[i]||db.i===i)return
+ db.i=i;tab=0;save();home(true)
+ $('#switchBook').focus({preventScroll:true})
+}
+function home(keepPosition=false){
 const ongoing=recover(list().uid),retry=ongoing?.phase==='retry',checking=ongoing&&ongoing.phase!=='learn'
 let a=words(),n=a.length,d=a.filter(x=>x.s===3).length
 page(`<header><div class="row">${logo}小熊单词屋</div><button class="btn camera" onclick="parentGate()">${cam}录入单词</button></header>
 <section class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNjAgMjYwIj4KPGcgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44Ij48cGF0aCBkPSJNNSAxMDBxMC0xMiAxNi0xM2EyMiAyMiAwIDAgMSA0My0ycTE4LTEgMTggMTVaIi8+PHBhdGggZD0iTTI2MSA1NHEwLTExIDEzLTExYTE5IDE5IDAgMCAxIDM3LTFxMTggMCAxOCAxMloiLz48L2c+CjxnIHN0cm9rZT0iIzYxMzgyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjUiPgo8cGF0aCBmaWxsPSIjZWQ5ODRiIiBkPSJNOTEgMjQ1UTgwIDE2NiAxNzEgMTYyVDI1NCAyNDciLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoNiAxNzQgMTI0KSI+CjxnIGZpbGw9IiNlOTlhNTMiPjxjaXJjbGUgY3g9IjEwMiIgY3k9IjczIiByPSIzMiIvPjxjaXJjbGUgY3g9IjI0NyIgY3k9IjczIiByPSIzMiIvPjwvZz4KPGcgZmlsbD0iI2E5NTQzMiIgc3Ryb2tlPSJub25lIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSI3MyIgcj0iMTciLz48Y2lyY2xlIGN4PSIyNDciIGN5PSI3MyIgcj0iMTciLz48L2c+CjxwYXRoIGZpbGw9IiNmZmI1NjIiIGQ9Ik02OCAxMzRRNzAgNDYgMTcxIDQ1UTI3MSA0MiAyODAgMTMxQzI5NCAyMjAgNTAgMjIxIDY4IDEzNFoiLz4KPHBhdGggZmlsbD0iIzIxOGNiZSIgZD0iTTExMSA1NVExMzggMyAyMDIgMjNRMjI1IDI5IDIyOSA1MVExNjIgMzkgMTExIDU1WiIvPjxwYXRoIGZpbGw9IiM1M2I5ZTgiIGQ9Ik0xMTEgNTVRMTc2IDI2IDIyOSA1MVExNzcgNjYgMTExIDU1WiIvPjxwYXRoIGQ9Ik0xNzEgMTl2LTYiLz4KPGcgc3Ryb2tlPSJub25lIj48ZWxsaXBzZSBjeD0iMTc2IiBjeT0iMTQ4IiByeD0iNDMiIHJ5PSIzMyIgZmlsbD0iI2ZmZWJjNSIvPjxnIGZpbGw9IiM1MDJkMjIiPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxMTYiIHJ4PSI3IiByeT0iMTAiLz48ZWxsaXBzZSBjeD0iMjI1IiBjeT0iMTE2IiByeD0iNyIgcnk9IjEwIi8+PGVsbGlwc2UgY3g9IjE3NSIgY3k9IjEzNyIgcng9IjEyIiByeT0iOCIvPjwvZz48ZyBmaWxsPSIjZmY4NjViIj48ZWxsaXBzZSBjeD0iMTA1IiBjeT0iMTQxIiByeD0iMTUiIHJ5PSI4Ii8+PGVsbGlwc2UgY3g9IjI0NyIgY3k9IjE0MSIgcng9IjE1IiByeT0iOCIvPjwvZz48L2c+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0IiBkPSJNMTc1IDE0MXY5cS0xMCAxNC0yMCAxbTIwLTFxMTEgMTQgMjAgMSIvPgo8L2c+CjxwYXRoIGZpbGw9IiNmZmZkZjMiIGQ9Ik03OCAxNzV2LTE5cTYwLTIgOTYgMzAgNDItMzIgOTktMjlsLTIgMjIiLz4KPHBhdGggZmlsbD0iI2ZhNjY0YiIgZD0iTTE3NCAxOTNRMTMyIDE3MCA2MiAxNjlMODIgMjQ4TDE3NCAyNjBMMjY2IDI0OEwyODUgMTY5UTIxOCAxNjkgMTc0IDE5M1oiLz48cGF0aCBkPSJNMTc0IDE5M3Y2NCIvPgo8cGF0aCBmaWxsPSIjZmZiNTYyIiBkPSJNNjkgMTg4Yy00MiA5LTE2IDY3IDE5IDQzIDIzLTE2IDYtNTEtMTktNDNaTTI3NiAxODhjNDIgOSAxNiA2Ny0xOSA0My0yMy0xNi02LTUxIDE5LTQzWiIvPgo8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmRjNjEiIGQ9Im0yMTkgMTkyIDYgMTAgMTIgMS04IDkgMiAxMi0xMi01LTEwIDUgMS0xMi04LTkgMTItMVoiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmNmFlIiBkPSJNNDggMjBRNTEgNDAgNjUgNDJRNTEgNDQgNDggNjRRNDUgNDQgMzEgNDJRNDUgNDAgNDggMjBaTTMxMCA5N1EzMTMgMTEzIDMyNCAxMTVRMzEzIDExNyAzMTAgMTMzUTMwNyAxMTcgMjk2IDExNVEzMDcgMTEzIDMxMCA5N1oiLz4KPHBhdGggc3Ryb2tlLXdpZHRoPSI0IiBkPSJtMjIgMTQ2IDEyIDZtLTItMjYgMTAgMTFtMjY3IDM0IDE0LThtLTE5LTYgNy0xMSIvPgo8L2c+PC9zdmc+Cg==" alt=""><span class="tag">★　学习进度</span><h1>${checking?(retry?'错词再练一练':'继续随机听写'):d===n?'这组练完啦！':'今天一起背单词！'}</h1><small>已练习 <b>${d}</b> / ${n} 个单词</small><div class="bar"><div style="width:${100*d/n}%"></div></div><button class="btn dark" onclick="start()">${ongoing?'继续学习':d===n?'再练一遍':a.some(x=>x.s)?'继续学习':'开始练习'} ${arrow}</button></section>
 <div class="reviewCard"><button onclick="plan()" style="text-align:left;flex:1">今日复习 · ${pending().length} 个<small style="display:block;margin-top:5px;font-weight:400">全部词单 · 查看计划与记录 ›</small></button><button class="btn" onclick="runReview()">${pending().length?'去复习':'看计划'}</button></div>
 ${recover('review')?'<button class="btn" onclick="runReview()">继续上次复习与听写</button>':''}
-<div class="between section"><h2>我的单词本</h2><select aria-label="切换词单" onchange="db.i=+this.value;save();tab=0;home()">${db.lists.map((l,i)=>'<option value="'+i+'" '+(db.i===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')}</select></div>
-<div class="tabs">${['全部 '+n,'待练习 '+(n-d),'已练习 '+d].map((t,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';home()">'+t+'</button>').join('')}</div>
-${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item"><button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'已练习'][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词从这里开始练习</p>`)}
+${bookBar()}
+<div class="tabs bookTabs" role="group" aria-label="筛选单词">${['全部 '+n,'待练习 '+(n-d),'已练习 '+d].map((t,i)=>'<button class="'+(i===tab?'on':'')+'" aria-pressed="'+(i===tab)+'" onclick="tab='+i+';home(true)">'+t+'</button>').join('')}</div>
+${a.map(({w,z,s},i)=>tab&&tab!==(s===3?2:1)?'':`<div class="item"><button class="word" onclick="start(${i})">${esc(w)}<small>${esc(z)}</small></button><span class="status ${s===3?'done':''}">${['待练习','待拼写','待朗读',due(a[i])?'待复习':'已练习'][s]}</span><button aria-label="听 ${esc(w)}" class="sound" onclick="say(words()[${i}].w)">${speaker}</button></div>`).join('')||'<p class="panel">这里还没有单词</p>'}<p class="muted" style="text-align:center">点击单词从这里开始练习</p>`,keepPosition)}
 const back=t=>'<header><button onclick="home()">‹ 返回</button>'+t+'<span></span></header>'
 const parentBack=t=>'<header><button onclick="parentHub()">‹ 返回</button>'+t+'<span></span></header>'
 function parentCode(){try{return localStorage.getItem('bearParentLock')||''}catch{return ''}}
