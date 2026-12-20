@@ -388,7 +388,15 @@ function aiRows(raw){
 }
 const bookUrl='https://ihengli.github.io/bear-word-house/'
 function readImport(raw){
- const s=raw.trim().replace(/^\[[^\]]*\]\((https?:\/\/.+)\)$/,'$1')
+ if(typeof raw!=='string'||raw.length>400000)return null
+ let s=raw.trim().replace(/^\[[^\]]*\]\((https?:\/\/.+)\)$/i,'$1').replace(/\\([~&!_])/g,'$1')
+ // Read only the embedded target. Never navigate to or fetch a shared URL.
+ for(let depth=0;depth<2&&/^https:\/\/link\.wtturl\.cn\/?\?/i.test(s);depth++){
+  let targets
+  try{targets=new URL(s).searchParams.getAll('target')}catch{return null}
+  if(targets.length!==1||!/^https:\/\//i.test(targets[0]))return null
+  s=targets[0]
+ }
  if(!/^(?:https:\/\/ihengli\.github\.io\/bear-word-house\/?(?:\?v=\d+)?)?#words=/i.test(s)||s.length>64000)return null
  try{
   const rows=decodeURIComponent(s.slice(s.indexOf('#')+7)).split('!')
@@ -578,7 +586,7 @@ function aiImport(data=''){
  }
  page(parentBack('AI 词单导入')+`<section class="panel quickBook">
  <h2>粘贴链接，自动导入</h2>
- <p class="muted">粘贴 AI 返回的小熊词单链接，导入后孩子就能开始练习。</p>
+ <p class="muted">直接粘贴豆包分享链接或小熊词单链接，导入后孩子就能开始练习。</p>
  <form id="quickForm"><label for="quickName">词单名称（选填）</label><input id="quickName" maxlength="50" placeholder="例如 五年级 · 第三单元">
  <label for="quickLink">词单链接</label><input id="quickLink" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://ihengli.github.io/…#words=…">
  <p id="linkError" role="alert"></p><button class="btn" id="quickGo">粘贴并导入</button></form>
