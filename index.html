@@ -70,6 +70,17 @@ body:has(#bookPicker[open]){overflow:hidden}
  #bookPicker{margin:auto auto 0;border-radius:24px 24px 0 0}
  .bookRow{gap:10px;padding:11px 12px}
 }
+.quickBook{text-align:left;padding:20px 16px}
+.quickBook .muted{line-height:1.65;color:#765f50}
+.quickBook label{display:block;margin:16px 0 6px;font-weight:650;font-size:14px}
+.quickBook summary{padding:15px 0;cursor:pointer;font-weight:650}
+.quickBook details,.logBook{border-top:1px solid #f1e6d6}
+.quickBook .btn{margin:8px 0 14px}
+#linkError{color:#b23525;font-size:14px}
+.logBook{padding:14px 0 4px;overflow-wrap:anywhere}
+.logBook small{display:block;margin:5px 0;color:#796353}
+.logBook button,#moreLog button{min-height:44px;color:#905114;margin-right:20px}
+#importHistory{max-height:50vh;overflow:auto;margin-top:12px}
 </style><main></main><div hidden id="toast" role="status"></div><script>const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const svg=(d,n=22)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
 const cam=svg('<path d="M5 6h2l2-3h6l2 3h3q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 3-2Z"/><circle cx="12" cy="13" r="4"/>',20),speaker=svg('<path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>'),arrow=svg('<path d="M4 12h16m-7-7 7 7-7 7"/>',19),logo=svg('<g fill="#ffb356" stroke="#573121" stroke-width="1.4"><circle cx="5" cy="6" r="3.5"/><circle cx="19" cy="6" r="3.5"/><path d="M1.5 14C1.5 0 22.5 0 22.5 14C22.5 24 1.5 24 1.5 14Z"/></g><ellipse cx="12" cy="16" rx="5" ry="3.7" fill="#ffedce" stroke="none"/><path d="M7.5 12v.5m9-.5v.5m-5 2h1"/>',36)
@@ -374,39 +385,93 @@ function aiRows(raw){
  }
  return {bad,items:[...map.values()]}
 }
+const bookUrl='https://ihengli.github.io/bear-word-house/'
+function readImport(raw){
+ const s=raw.trim().replace(/^\[[^\]]*\]\((https?:\/\/.+)\)$/,'$1')
+ if(!/^(?:https:\/\/ihengli\.github\.io\/bear-word-house\/?(?:\?v=\d+)?)?#words=/i.test(s)||s.length>64000)return null
+ try{
+  const rows=decodeURIComponent(s.slice(s.indexOf('#')+7)).split('!')
+  if(rows.some(row=>!/^([a-z]+(?:[ _'’\-][a-z]+)*)~[^~!\n\r]+$/i.test(row)))return null
+  const {items,bad}=aiRows(rows.map(row=>row.replace('~',' ')).join('\n'))
+  if(bad.length||!items.length||items.length>500)return null
+  return items
+ }catch{return null}
+}
+function canonical(a){return aiBase+a.map(x=>x.w.replaceAll(' ','_')+'~'+encodeURIComponent(x.z)).join('!')}
+function randomKey(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')}
+async function copyBear(text){try{await navigator.clipboard.writeText(text);notice('已复制')}catch{prompt('请手动复制',text)}}
+function activateBook(a,name){
+ const k=db.lists.findIndex(l=>l.words.length===a.length&&l.words.every((x,i)=>x.w===a[i].w&&x.z===a[i].z))
+ if(k<0)db.lists.unshift({name,words:a.map(({w,z})=>({w,z,s:0}))})
+ db.i=Math.max(0,k);tab=0
+ return k>=0
+}
+function recordBook(a,name){
+ const old=db.i,oldTab=tab,exists=activateBook(a,name)
+ const row={event:randomKey(),created:Date.now(),name:list().name,link:canonical(a)}
+ ;(db.imports??=[]).unshift(row)
+ try{localStorage.setItem('bearV1',JSON.stringify(db))}
+ catch{db.imports.shift();if(!exists)db.lists.shift();db.i=old;tab=oldTab;notice('空间不足，词单未保存');return}
+ aiImport();notice(exists?'已切换到已有词单，保留了进度':'已导入 '+a.length+' 条，已设为当前词单')
+ return row
+}
+function drawHistory(){
+ const box=$('#importHistory')
+ if(!box)return
+ box.innerHTML=(db.imports||[]).map((r,i)=>'<div class="logBook"><b>'+esc(r.name)+'</b><small>'+new Date(r.created).toLocaleString('zh-CN',{hour12:false})+' · '+r.link.split('!').length+' 条</small><div><button data-copy="'+i+'">复制链接</button><button data-open="'+i+'">设为当前</button></div></div>').join('')||'<p class="muted">导入后，可以在这里找回词单链接。</p>'
+ box.onclick=e=>{
+  const {copy,open}=e.target.dataset
+  if(copy!=null)return copyBear(db.imports[copy].link)
+  if(open!=null){const r=db.imports[open],a=readImport(r.link);if(a)recordBook(a,r.name)}
+ }
+}
 function aiImport(data=''){
- page(parentBack('AI 词单导入')+`<section class="panel">
- <h2>从老师的图片提取词单</h2>
- <p class="muted">遮住姓名和班级，把图片与下方提示词发给 ChatGPT、豆包或 WorkBuddy。点开 AI 返回的链接，或把词单粘贴到这里。</p>
- <button class="btn camera" id="copyPrompt">复制 AI 提示词</button>
- <label for="aiName">词单名称</label><input id="aiName" maxlength="50" value="课堂词单 · ${new Date().toLocaleDateString('zh-CN')}">
- <label for="aiText">每行一个单词或词组，后面写中文</label>
- <textarea id="aiText" placeholder="look after 照顾&#10;get up 起床" style="min-height:116px"></textarea>
- <div id="aiCount" role="status" style="margin:12px 0"></div>
- <div id="aiList" style="max-height:24vh;overflow:auto;text-align:left"></div>
- <button class="btn" id="aiSave">确认导入并设为当前词单</button>
- <button class="btn camera" id="aiLink">复制词单链接</button>
- <p class="muted">仅保存在当前浏览器。换设备时，在孩子的浏览器打开链接并确认。拿到链接的人可以看到词单。</p></section>`)
- const area=$('#aiText'),saveBtn=$('#aiSave'),link=$('#aiLink')
- async function copy(text){try{await navigator.clipboard.writeText(text);notice('已复制')}catch{prompt('请手动复制',text)}}
- $('#copyPrompt').onclick=()=>copy(aiPrompt)
- area.value=data
- function refresh(){
-  let {items,bad}=aiRows(area.value)
-  if(area.value.includes('#words=')&&!bad.length&&items.length)area.value=items.map(x=>x.w+' '+x.z).join('\n')
-  $('#aiCount').textContent='去重后共 '+items.length+' 条'+(bad.length?' · 请修改或删除未识别或冲突的内容「'+bad[0].slice(0,30)+'」':'')
-  $('#aiList').innerHTML=items.map(x=>'<div class="item"><b>'+esc(x.w)+'</b><span>'+esc(x.z)+'</span></div>').join('')
-  saveBtn.disabled=link.disabled=!items.length||!!bad.length
-  return saveBtn.disabled?[]:items
+ page(parentBack('AI 词单导入')+`<section class="panel quickBook">
+ <h2>粘贴链接，自动导入</h2>
+ <p class="muted">粘贴 AI 返回的小熊词单链接，导入后孩子就能开始练习。</p>
+ <form id="quickForm"><label for="quickName">词单名称（选填）</label><input id="quickName" maxlength="50" placeholder="例如 五年级 · 第三单元">
+ <label for="quickLink">词单链接</label><input id="quickLink" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://ihengli.github.io/…#words=…">
+ <p id="linkError" role="alert"></p><button class="btn" id="quickGo">粘贴并导入</button></form>
+ <details><summary>怎样让 AI 生成链接？</summary><p class="muted">遮住姓名和班级，把照片和提示词一起发给 ChatGPT、豆包或 WorkBuddy，再复制它生成的链接。</p><button class="btn camera" id="copyPrompt">复制 AI 提示词</button></details>
+ <details><summary>没有链接？用文字导入</summary>
+ <textarea id="aiText" placeholder="look after 照顾&#10;get up 起床" style="min-height:108px"></textarea>
+ <div id="aiCount" role="status"></div><button class="btn" id="aiSave">导入文字词单</button><button class="btn camera" id="aiLink">复制词单链接</button></details>
+ </section><div id="familyBox"></div><section class="panel quickBook"><h2>导入记录</h2><div id="importHistory"></div><div id="moreLog"></div></section><button class="btn" style="width:100%;margin-top:16px" onclick="home()">返回学习首页</button>`)
+ const field=$('#quickLink'),err=$('#linkError'),go=$('#quickGo'),area=$('#aiText')
+ function accept(a){
+  const now=new Date(),name=$('#quickName').value.trim()||'课堂词单 · '+now.toLocaleDateString('zh-CN')+' '+now.toTimeString().slice(0,5)
+  recordBook(a,name)
  }
- area.oninput=refresh;refresh()
- link.onclick=()=>{const a=refresh();if(a.length)copy(aiBase+a.map(x=>x.w.replaceAll(' ','_')+'~'+encodeURIComponent(x.z)).join('!'))}
- saveBtn.onclick=()=>{
-  const a=refresh();if(!a.length)return
-  const k=db.lists.findIndex(l=>l.words.length===a.length&&l.words.every((x,i)=>x.w===a[i].w&&x.z===a[i].z))
-  if(k<0)db.lists.unshift({name:$('#aiName').value.trim()||'课堂词单',words:a})
-  db.i=Math.max(0,k);tab=0;save();home();notice(k<0?'词单已导入':'已切换至已有词单，保留练习进度')
+ function importNow(){
+  const a=readImport(field.value)
+  if(!a){err.textContent='链接不完整或格式有误，请复制完整的小熊词单链接。也可以用文字导入。';return}
+  accept(a)
  }
+ $('#quickForm').onsubmit=async e=>{
+  e.preventDefault()
+  if(!field.value.trim()){
+   try{const s=await navigator.clipboard.readText();if(!field.isConnected)return;field.value=s}
+   catch{field.focus();err.textContent='请长按输入框，选择粘贴。';return}
+  }
+  importNow()
+ }
+ field.oninput=e=>{
+  go.textContent=field.value?'导入词单':'粘贴并导入';err.textContent=''
+  if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'||(e.data?.length>10&&readImport(field.value)))importNow()
+ }
+ $('#copyPrompt').onclick=()=>copyBear(aiPrompt)
+ function parseText(){
+  const {items,bad}=aiRows(area.value)
+  const ok=items.length&&items.length<=500&&!bad.length&&readImport(canonical(items))
+  $('#aiCount').textContent=bad.length?'请核对「'+bad[0].slice(0,30)+'」':items.length&&!ok?'词单太长，请分批导入':'去重后共 '+items.length+' 条'
+  $('#aiSave').disabled=$('#aiLink').disabled=!ok
+  return ok?items:[]
+ }
+ area.oninput=parseText;parseText()
+ $('#aiLink').onclick=()=>{const a=parseText();if(a.length)copyBear(canonical(a))}
+ $('#aiSave').onclick=()=>{const a=parseText();if(a.length)accept(a)}
+ drawHistory()
+ if(data){field.value=data;importNow()}
 }
 function receiveWords(){
  const data=location.hash
@@ -417,7 +482,7 @@ function receiveWords(){
 
 function parentHub(){
  const tools=[
- ['aiImport()','AI 词单导入','用图片生成词单链接，或粘贴 AI 整理的内容'],
+ ['aiImport()','AI 词单导入','粘贴链接自动导入 · 查看导入记录'],
  ['edit(false)','新建词单','拍照、选照片或手动输入'],
  ['shelf()','小学词库','五、六年级 · 选择主题加入单词本'],
  ['edit(true)','编辑当前词单',list().name],
