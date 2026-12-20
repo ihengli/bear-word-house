@@ -81,6 +81,17 @@ body:has(#bookPicker[open]){overflow:hidden}
 .logBook small{display:block;margin:5px 0;color:#796353}
 .logBook button,#moreLog button{min-height:44px;color:#905114;margin-right:20px}
 #importHistory{max-height:50vh;overflow:auto;margin-top:12px}
+.dictation .tabs{justify-content:center;gap:6px;background:#f7f1e8;padding:5px;border-radius:19px;margin:18px auto}
+.dictation .tabs button{flex:1;min-height:44px;background:transparent;border-radius:15px;font-size:16px}
+.dictation .tabs button.on{background:#ffdf80;color:#482f1d}
+.dictation .bar{width:100%;height:8px}
+.dictation .muted{line-height:1.8}
+.dictation .btn{min-height:52px}
+.dictation .btn:last-child{margin-bottom:4px}
+.dictAnswer{color:#87541e;overflow-wrap:anywhere}
+.dictAnswer summary{cursor:pointer;padding:14px;font-weight:650}
+.dictAnswer strong{display:block;font-size:30px;color:#412f28;margin-bottom:8px}
+.dictAnswer[open]{padding-bottom:18px;background:#fff6df;border-radius:16px}
 </style><main></main><div hidden id="toast" role="status"></div><script>const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const svg=(d,n=22)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'
 const cam=svg('<path d="M5 6h2l2-3h6l2 3h3q2 0 2 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 3-2Z"/><circle cx="12" cy="13" r="4"/>',20),speaker=svg('<path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/>'),arrow=svg('<path d="M4 12h16m-7-7 7 7-7 7"/>',19),logo=svg('<g fill="#ffb356" stroke="#573121" stroke-width="1.4"><circle cx="5" cy="6" r="3.5"/><circle cx="19" cy="6" r="3.5"/><path d="M1.5 14C1.5 0 22.5 0 22.5 14C22.5 24 1.5 24 1.5 14Z"/></g><ellipse cx="12" cy="16" rx="5" ry="3.7" fill="#ffedce" stroke="none"/><path d="M7.5 12v.5m9-.5v.5m-5 2h1"/>',36)
@@ -597,9 +608,76 @@ function receiveWords(){
  parentGate(()=>aiImport(data));return true
 }
 
+function dictationWords(week){
+ const items=new Map()
+ for(const l of db.lists)if(l.week===week)for(const x of l.words){
+  const z=(x.z||dict[x.w]?.[1]||'').trim()
+  if(!items.has(x.w)||!items.get(x.w).z)items.set(x.w,{w:x.w,z})
+ }
+ return [...items.values()]
+}
+function readDictation(x,lang){
+ if(lang==='en')return say(x.w)
+ stopVoice()
+ if(!x.z)return notice('没有中文释义，请切换到英文')
+ if(!synth||!window.SpeechSynthesisUtterance)return notice('设备不支持中文朗读，请家长查看答案后读出')
+ const run=voiceRun,u=new SpeechSynthesisUtterance(x.z)
+ const voices=synth.getVoices().filter(v=>/^zh(?:[-_](?:CN|Hans|TW|SG|Hant)(?:[-_]|$)|$)/i.test(v.lang))
+ const rank=v=>(/CN|Hans/i.test(v.lang)?10:0)+(/ting.?ting|婷婷|晓晓|xiaoxiao|女/i.test(v.name)?5:0)+(v.localService?1:0)
+ const best=voices.sort((a,b)=>rank(b)-rank(a))[0]
+ if(best)u.voice=best
+ u.lang=best?.lang||'zh-CN';u.rate=.9
+ u.onerror=()=>{if(run===voiceRun)notice('中文朗读失败，可切换英文或由家长读出')}
+ activeSpeech=u;synth.speak(u)
+}
+function parentDictation(){
+ const sunday=restDay(),weeks=[{name:'本周',offset:sunday?-7:0}]
+ if(sunday)weeks.push({name:'下周',offset:0})
+ for(const w of weeks)w.items=dictationWords(monday(w.offset))
+ let pick=weeks.findIndex(w=>w.items.length)
+ if(pick<0)pick=0
+ let lang='en',order=[],i=-1
+ const label=w=>w.name+' · '+monday(w.offset).slice(5).replace('-','/')+' – '+monday(w.offset+5).slice(5).replace('-','/')
+ function draw(){
+  const w=weeks[pick],started=i>=0,total=w.items.length,x=order[i]
+  page(parentBack('听写模式')+`<section class="panel dictation">
+  ${sunday&&!started?'<div class="tabs" aria-label="听写范围">'+weeks.map((t,j)=>'<button id="range'+j+'" class="'+(pick===j?'on':'')+'">'+t.name+' '+t.items.length+'</button>').join('')+'</div>':''}
+  <span class="tag">${label(w)}</span>
+  ${total?`<h2 aria-live="polite">${started?'第 '+(i+1)+' / '+total+' 题':'随机听写 · '+total+' 题'}</h2>
+  ${started?'<div class="bar"><div style="width:'+((i+1)*100/total)+'%"></div></div>':''}
+  <div class="tabs" aria-label="朗读语言"><button id="readEn" aria-pressed="${lang==='en'}" class="${lang==='en'?'on':''}">读英文</button><button id="readZh" aria-pressed="${lang==='zh'}" class="${lang==='zh'?'on':''}">读中文</button></div>
+  ${started?`<button class="btn camera" id="repeatWord">${speaker} 再听一遍</button>
+  <details class="dictAnswer"><summary>查看本题答案</summary><strong>${esc(x.w)}</strong><div>${esc(x.z||'暂无中文释义')}</div></details>`:'<p class="muted">准备好纸和笔，听到提示后写出英文。<br>每题只读一次，点「下一个」再换题。</p>'}
+  <p class="note" id="dictNote" role="status"></p>
+  <button class="btn" id="dictNext">${!started?'开始听写':i===total-1?'完成听写':'下一个'} ${arrow}</button>`:
+  '<h2>还没有'+w.name+'词单</h2><p class="muted">请先在「每周学习安排」中选择词单。</p><button class="btn" onclick="weekSettings()">每周学习安排</button>'}
+  </section>`)
+  if(sunday&&!started)weeks.forEach((_,j)=>$('#range'+j).onclick=()=>{pick=j;draw()})
+  if(!total)return
+  const missing=w.items.filter(t=>!t.z).length
+  if(lang==='zh'&&missing)$('#dictNote').textContent=started?(x.z?'':'这题没有中文释义，请点「读英文」。'):missing+' 题没有中文释义，遇到时可切换英文。'
+  for(const mode of ['en','zh'])$(mode==='en'?'#readEn':'#readZh').onclick=()=>{
+   lang=mode;draw();if(started)readDictation(x,lang)
+  }
+  if(started)$('#repeatWord').onclick=()=>readDictation(x,lang)
+  $('#dictNext').onclick=()=>{
+   if(!started)order=shuffle(w.items.slice())
+   if(++i===total)return results()
+   draw();readDictation(order[i],lang)
+  }
+ }
+ function results(){
+  page(parentBack('听写模式')+`<section class="panel dictation"><span class="tag">听写完成</span><h2>共 ${order.length} 题</h2><p class="muted">按刚才的听写顺序核对答案</p><button class="btn" id="dictAgain">重新打乱，再听一次</button></section>`+
+   order.map((x,j)=>'<div class="item"><span>'+(j+1)+'.</span><span class="word">'+esc(x.w)+'<small>'+esc(x.z)+'</small></span></div>').join(''))
+  $('#dictAgain').onclick=()=>{i=-1;order=[];draw()}
+ }
+ draw()
+}
+
 function parentHub(){
  const tools=[
  ['aiImport()','AI 词单导入','粘贴链接或文字 · 查看本机导入记录'],
+ ['parentDictation()','听写模式','本周词单随机听写 · 可选中文或英文'],
  ['weekSettings()','每周学习安排','周一至周六学习 · 周日休息'],
  ['edit(false)','新建词单','拍照、选照片或手动输入'],
  ['shelf()','小学词库','五、六年级 · 选择主题加入单词本'],
